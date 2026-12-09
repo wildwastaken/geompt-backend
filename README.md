@@ -20,13 +20,16 @@ Built over a weekend at HackMIT 2024 (2nd place) by Hector Astrom, Allen Liu, Sa
 | A failed (low-confidence) attempt still wrote a record with `value: null` and uploaded a clip. No timeout: the page could sit on "Measuring…" forever. | Failures return a reason and store nothing. Every attempt ends within 30 s. | `tests/test_server.py`, `tests/test_capture.py` |
 | Every measurement was filed under one hard-coded patient id, whatever the browser sent. | The socket's `userId` and `workoutName` are validated and used. | `test_two_patients_do_not_see_each_others_measurements` |
 | Only the right side of the body could be measured. | `side: "left" \| "right"`. | `tests/test_opencv_logic.py` |
-| Clips: 60 raw 720p frames buffered per client (~166 MB), written as `mp4v` (which no browser plays, hence "click to download") at an assumed 30 fps. | The buffer holds the JPEGs already produced for the live preview (a few MB), bounded by time; clips are H.264 at the measured frame rate. | `tests/test_clip.py` |
-| The snapshot upload ran inside the frame handler, freezing the video during the upload; the clip thread read `request.sid` outside a request. | All persistence happens in a background task that is handed its inputs by value. | `test_browser_leaving_right_after_capture_still_saves` |
+| A limb pointing at the camera still produced an angle. On the repo's own supine external rotation video the projected elbow angle swings between 2° and 180° at 0.98 visibility, and 169° would have been saved with full confidence. | A view guard compares the two projected limb segments and refuses to measure ("Turn side-on to the camera") when one is more than about 60° out of the image plane. | `tests/test_view_guard.py` (real landmark fixtures) |
+| Clips: 60 raw 720p frames buffered per connected browser (~166 MB), written as `mp4v` (MPEG-4 Part 2, which Chrome, Edge and Safari do not play, hence "click to download") at an assumed 30 fps. | The buffer holds the JPEGs already produced for the live preview (about 6 MB: 67 kB per frame measured on the repo's videos), bounded by time; clips are H.264 at the measured frame rate. | `tests/test_clip.py` |
+| The snapshot upload ran inside the frame handler, freezing the video during the upload; the clip thread reported its result to the patient id instead of the socket, so the browser never heard whether the save worked; pressing Begin again within a second of the flash discarded the capture just confirmed. | All persistence happens in a background task that is handed its inputs by value and reports back to the right socket; a pending capture is saved before a new attempt starts. | `test_browser_leaving_right_after_capture_still_saves`, `test_pressing_begin_again_right_after_the_flash_keeps_the_first_measurement` |
+| Frames for one client were processed concurrently on a shared MediaPipe object (threads), or everything ran on one event loop where one upload froze every client (eventlet, as pinned). An audit reproduced the threaded mode breaking the tracker for good after about 185 frames in 3 of 6 runs. | Threads, with one in-order handler per client. If the tracker does raise, the client gets a fresh one and the video keeps going. | `test_a_tracker_crash_restarts_the_tracker_and_keeps_the_video_going` |
+| Any bytes on the socket were decoded: an image well under 1 MB can declare 7000x7000 pixels (147 MB decoded). The only documented way to run the server was debug mode, which serves an interactive debugger. | The declared size is read from the JPEG header before decoding; non-JPEG payloads are dropped. No debug mode. | `test_oversized_images_are_rejected_from_the_header_without_decoding` |
 | Firebase was initialised at import time from a key file named in the source. Without the team's private key the server could not start. | Storage is pluggable (`storage/`): `local` (files on disk, the default) or `firebase`. Configuration comes from the environment. | `test_importing_the_server_does_not_touch_firebase` |
 | Every patient image and clip was made world-readable forever (`blob.make_public()`). | Media is private; the API mints signed URLs that expire in 15 minutes. | `test_firebase_media_is_private_with_expiring_links` (fake client; see limits) |
-| `/api/ask-gemini` accepted the system prompt from the browser: an unauthenticated proxy to the team's LLM key. The patient's name was sent to the model. | `/api/guidance` builds the prompt on the server from the exercise name and the numbers only. | `test_guidance_prompt_is_built_on_the_server` |
+| `/api/ask-gemini` accepted the system prompt from the browser: an unauthenticated proxy to the team's LLM key. The patient's name and links to their media were sent to the model. | `/api/guidance` builds the prompt on the server from the exercise name and the numbers only, and reports upstream failures instead of an empty reply. | `test_guidance_prompt_is_built_on_the_server` |
 | `requirements.txt` was a 77-line freeze with three conflicting OpenCV builds, `dotenv` instead of `python-dotenv`, and `eventlet`, which silently put the server on a single-threaded event loop. | 11 top-level dependencies; threads, one in-order handler per client. | `requirements.txt` |
-| 0 tests. | 392 tests that run in about 10 seconds with no camera, MediaPipe, or cloud account; CI on every push. | `.github/workflows/ci.yml` |
+| 0 tests. | 411 tests that run in about 10 seconds with no camera, MediaPipe, or cloud account; CI on every push. | `.github/workflows/ci.yml` |
 
 ## Does the number come out right?
 
@@ -51,7 +54,7 @@ The same early-capture failure shows up on real footage. These are the three rea
 
 ## Run it
 
-No cloud account is needed. Python 3.12 (MediaPipe 0.10 does not support newer versions yet).
+No cloud account is needed. Use Python 3.12: the pinned MediaPipe has no wheels for newer interpreters (see Known limits).
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -82,7 +85,7 @@ python tools/stream_video.py path/to/exercise.mp4 --joint shoulder --side left -
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                    # 392 tests, ~10 s
+python -m pytest                    # 411 tests, ~10 s
 python -m evaluation.run_eval       # rewrites evaluation/REPORT.md and results/summary.json
 python -m evaluation.figures        # redraws the charts above
 ```
@@ -120,11 +123,13 @@ Socket.IO events (the browser connects with `auth: {userId, workoutName}`):
 
 ## Known limits
 
-- **No clinical validation.** Accuracy here means "captures the peak of the angle MediaPipe reports", not "agrees with a goniometer". The angle is a 2-D projection from one camera, so it also depends on the patient being side-on to the lens. Validating against a clinician's goniometer is the first thing a real deployment needs.
+- **No clinical validation.** Accuracy here means "captures the peak of the angle MediaPipe reports", not "agrees with a goniometer". Published comparisons put single-camera MediaPipe at roughly 7-11° from motion capture for in-plane movements and 14-45° for rotations and off-axis views ([Lafayette et al. 2022](https://doi.org/10.3390/s23010003), [Wade et al. 2022](https://doi.org/10.7717/peerj.12995)), so in a real deployment the pose model and the camera placement, not the capture logic, dominate the error. Validating against a clinician's goniometer is the first thing a pilot needs.
+- **The view guard only catches the gross case.** A limb 30° out of plane still passes and still reads a few degrees wrong. The real fix is a required camera view per exercise. The "elbow-horizontal" mode measures against a fixed image direction and depends on which way the patient faces.
 - **The benchmark's ground truth is synthetic.** The real-footage replay has only a hindsight reference and uses edited instructional videos, not patient sessions.
 - **Identity is asserted by the browser, not authenticated.** Any client can claim any `userId`. This needs real sign-in before it touches a patient.
 - **The Firebase backend was not exercised against a live project in this fork** (no credentials on the development machine). It is covered with a fake client.
-- **One process, Werkzeug's development server.** Fine for a clinic pilot on one machine, not for production.
+- **One process, Werkzeug's development server.** Fine for a pilot on one machine, not for production. Sending every frame to a server is itself a hackathon shortcut: MediaPipe runs in the browser, which would keep video on the patient's device and remove the round trip.
+- **Legacy MediaPipe API.** `mp.solutions` was removed from newer MediaPipe releases, so the version is pinned; the migration path is the Tasks API `PoseLandmarker`.
 - **Under worst-decile tracking 8% of saved numbers are still wrong.** Long glitches (up to 0.47 s in the data) outlast any filter short enough to follow a real movement. That is why every measurement keeps its clip.
 
 ## Credit

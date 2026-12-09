@@ -10,7 +10,12 @@ and what happens to an open page when the server restarts.
     # terminal 2, here (port 5001 must be free: this script starts the backend
     # itself, on a throwaway data folder, so that it can restart it mid-session)
     pip install playwright && playwright install chromium
-    python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4"
+    python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4" --expect 152
+
+The defaults loop seconds 16.0-30.6 of that video: one left-arm abduction that
+starts and ends at rest, peaking at about 152 degrees (a 0.5 s median of the
+recorded landmarks). A loop that cut mid-movement would jump back to rest at the
+seam, which looks like a real fall and gives a lower, legitimately captured peak.
 
 Needs ffmpeg (to cut the stretch of video the fake webcam loops). Exits 0 only
 if every check passes; screenshots go to --out.
@@ -21,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -59,7 +65,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("video", help="exercise video to use as the webcam")
     parser.add_argument("--start", type=float, default=16.0, help="where the looped stretch starts, in seconds")
-    parser.add_argument("--length", type=float, default=18.0, help="length of the looped stretch, in seconds")
+    parser.add_argument("--length", type=float, default=14.6, help="length of the looped stretch, in seconds")
+    parser.add_argument("--expect", type=float, help="the repetition's peak in degrees; captures must land within --tolerance of it")
+    parser.add_argument("--tolerance", type=float, default=5.0)
     parser.add_argument("--workout", default="shoulder-abduction")
     parser.add_argument("--side", default="left", choices=["left", "right"])
     parser.add_argument("--frontend", default="http://localhost:3000")
@@ -162,8 +170,14 @@ def main() -> int:
 
             # A measurement, start to finish.
             before = page.locator(CLIPS).count()
+            def value_ok(text: str) -> bool:
+                if args.expect is None:
+                    return True
+                found = re.search(r"(\d+)°", text)
+                return bool(found) and abs(int(found.group(1)) - args.expect) <= args.tolerance
+
             outcome, text, took = measure("capture-1")
-            check("a measurement ends with a number", outcome == "captured", outcome=outcome, text=text, seconds=took)
+            check("a measurement ends with a number", outcome == "captured" and value_ok(text), outcome=outcome, text=text, seconds=took)
             page.wait_for_function("([sel, n]) => document.querySelectorAll(sel).length > n", arg=[CLIPS, before], timeout=30000)
             check("the saved measurement appears without a reload", True,
                   clips=page.locator(CLIPS).evaluate_all("els => els.map(e => e.alt)"))  # fmt: skip
@@ -219,7 +233,7 @@ def main() -> int:
                 resumed = preview_fps(1.5) > 3
             check("preview resumes after a server restart", resumed, seconds=round(time.time() - started, 1))
             outcome, text, took = measure("capture-2-after-restart")
-            check("a measurement works after the reconnect", outcome == "captured", outcome=outcome, text=text, seconds=took)
+            check("a measurement works after the reconnect", outcome == "captured" and value_ok(text), outcome=outcome, text=text, seconds=took)
             time.sleep(3)
             shot("after-restart", full=True)
             browser.close()

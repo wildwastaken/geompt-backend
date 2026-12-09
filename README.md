@@ -101,10 +101,10 @@ python -m evaluation.figures        # redraws the charts above
 The tests drive the server with a scripted camera. To check the whole app in a real browser, with a video file as the webcam (needs the frontend running, `ffmpeg`, and `pip install playwright && playwright install chromium`):
 
 ```bash
-python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4"
+python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4" --expect 152
 ```
 
-It signs in, takes a left-arm measurement, checks the chart and that the clip plays in the page, then restarts the server under the open page and measures again. 14 checks; all pass on the development machine (Chrome for Testing, macOS).
+It signs in, takes a left-arm measurement (the repetition in the default stretch of video peaks at about 152°, and the capture must land within 5° of it), checks the chart and that the clip plays in the page, then restarts the server under the open page and measures again. 14 checks; all pass on the development machine (Chrome for Testing, macOS).
 
 ## How it fits together
 

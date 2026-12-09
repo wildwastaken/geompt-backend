@@ -9,8 +9,11 @@ from typing import Callable, Dict, Iterable, List, Optional
 from rom import CaptureEvent, EventType
 
 # A capture counts as correct within this many degrees. Five degrees is the
-# usual figure quoted for the measurement error of a hand-held goniometer, so
-# "within 5" means "as good as the tool a clinician uses today".
+# classic rule of thumb for hand-held goniometry: Boone et al. (Phys Ther
+# 1978) found that different testers need a change of more than 5-6 degrees
+# before it means anything, and later studies put the figure at 6-10 degrees
+# for the knee and up to 15 for the shoulder. "Within 5" is therefore at
+# least as tight as the tool a clinician uses today.
 TOLERANCE_DEG = 5.0
 
 

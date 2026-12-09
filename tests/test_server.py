@@ -15,7 +15,7 @@ import pytest
 from clip import encode_clip
 from config import Settings
 from evaluation.synth import NoiseSpec, RepSpec, make_trace
-from main import create_app
+from main import create_app, jpeg_size
 from storage import LocalStorage
 
 QUIET = NoiseSpec(jitter_sd=0.0, timing_jitter=0.0)
@@ -33,7 +33,7 @@ class Harness:
         self.app, self.socketio = create_app(
             settings=settings,
             storage=self.storage,
-            pose_factory=lambda: None,
+            pose_factory=self._new_pose,
             frame_processor=self._process,
             clock=self._clock,
             run_in_background=lambda fn, *args: fn(*args),
@@ -45,9 +45,15 @@ class Harness:
         self.now += 1 / 30
         return self.now
 
+    def _new_pose(self):
+        self.poses_created = getattr(self, "poses_created", 0) + 1
+        return None
+
     def _process(self, frame, processing_type, pose, side):
         self.seen.append((processing_type, side))
         angle, confidence = self.script.pop(0) if self.script else (None, None)
+        if angle == "boom":
+            raise ValueError("Graph has errors: Packet timestamp mismatch")
         return frame, angle, confidence
 
     def connect(self, user_id="demo", workout="shoulder-elevation"):
@@ -169,6 +175,54 @@ def test_garbage_frames_are_ignored_without_killing_the_connection(harness):
     assert names(client.get_received()) == ["processed_frame"]
 
 
+def test_oversized_images_are_rejected_from_the_header_without_decoding(harness, monkeypatch):
+    # 7000x7000 of black is a 0.8 MB JPEG (under the byte limit) that decodes to 147 MB.
+    bomb = cv2.imencode(".jpg", np.zeros((7000, 7000, 3), np.uint8))[1].tobytes()
+    assert len(bomb) < 1_000_000 and jpeg_size(bomb) == (7000, 7000)
+    png = cv2.imencode(".png", np.zeros((48, 64, 3), np.uint8))[1].tobytes()
+    assert jpeg_size(png) is None and jpeg_size(FRAME) == (64, 48)
+    assert jpeg_size(FRAME[:10]) is None and jpeg_size(b"") is None
+
+    decoded = []
+    real_imdecode = cv2.imdecode
+    monkeypatch.setattr(cv2, "imdecode", lambda *args: decoded.append(1) or real_imdecode(*args))
+    client = harness.connect()
+    client.emit("start_processing", {"processingType": "knee"})
+    client.emit("send_frame", bomb)
+    client.emit("send_frame", png)
+    assert client.get_received() == [] and decoded == []
+    client.emit("send_frame", FRAME)
+    assert names(client.get_received()) == ["processed_frame"] and decoded == [1]
+
+
+def test_a_tracker_crash_restarts_the_tracker_and_keeps_the_video_going(harness):
+    # MediaPipe's graph stays broken once it has raised; the original then
+    # threw on every later frame and the video froze.
+    client = harness.connect()
+    client.emit("start_processing", {"processingType": "knee"})
+    harness.script = [(90.0, 0.9), ("boom", None), (91.0, 0.9)]
+    for _ in range(3):
+        client.emit("send_frame", FRAME)
+    assert names(client.get_received()) == ["processed_frame"] * 3
+    assert harness.poses_created == 2
+
+
+def test_pressing_begin_again_right_after_the_flash_keeps_the_first_measurement(harness):
+    client = harness.connect()
+    client.emit("start_processing", {"processingType": "shoulder"})
+    client.emit("begin_measurement")
+    trace = make_trace(REP, QUIET, fps=30.0)
+    harness.script = [(a, c) for _, a, c in trace]
+    for _ in trace:
+        client.emit("send_frame", FRAME)
+        if "measurement_complete" in names(client.get_received()):
+            break
+    client.emit("begin_measurement")  # "one more try", before the post-roll has finished
+    assert len(harness.http.get("/api/users/demo/shoulder-elevation").get_json()) == 1
+    assert "measurement_saved" in names(harness.play(client))
+    assert len(harness.http.get("/api/users/demo/shoulder-elevation").get_json()) == 2
+
+
 def test_browser_leaving_right_after_capture_still_saves(harness):
     client = harness.connect()
     client.emit("start_processing", {"processingType": "shoulder"})
@@ -270,6 +324,23 @@ def test_guidance_prompt_is_built_on_the_server(tmp_path):
     sent = call["contents"] + call["config"]["system_instruction"]
     assert "poem" not in sent and "Bob" not in sent
     assert "95.4" in call["contents"]
+
+
+def test_guidance_reports_an_upstream_failure_instead_of_an_empty_200(tmp_path):
+    class BrokenLLM(FakeLLM):
+        def generate_content_stream(self, **kwargs):
+            def stream():
+                raise RuntimeError("404 model not found")
+                yield  # pragma: no cover
+
+            return stream()
+
+    harness = Harness(tmp_path, llm_client=BrokenLLM())
+    response = harness.http.post(
+        "/api/guidance", json={"workout": "knee", "measurements": [{"timestamp": "t", "value": 1}]}
+    )
+    assert response.status_code == 502
+    assert "model not found" not in response.get_data(as_text=True)  # no upstream detail leaks
 
 
 def test_guidance_validates_input_and_reports_when_unconfigured(tmp_path):

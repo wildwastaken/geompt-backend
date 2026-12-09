@@ -29,6 +29,7 @@ from evaluation.scoring import TOLERANCE_DEG, run, score  # noqa: E402
 from rom import EventType, LegacyCapture, RomCapture  # noqa: E402
 
 HERE = os.path.dirname(__file__)
+TITLES = True  # --no-titles: leave the heading to whatever embeds the image (a slide)
 SURFACE, INK, INK_2 = "#ffffff", "#191919", "#666666"
 GRID, AXIS = "#e7e7e7", "#c2c2c2"
 OLD, NEW = "#9c9c9c", "#257de0"  # hackathon (context), hardened (the point)
@@ -110,9 +111,10 @@ def outcomes(result: Dict, path: str, scale: float) -> None:
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (GOOD, CRITICAL, NONE)]
     ax.legend(handles, [f"correct (within {TOLERANCE_DEG:.0f}°)", "wrong number saved", "no result"],
               loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, handlelength=1.0, columnspacing=1.6)
-    fig.suptitle(f"What happened to {result['reps_per_scenario']:,} simulated repetitions per scenario",
-                 x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
-    fig.subplots_adjust(left=0.46, right=0.97, top=0.86, bottom=0.07)
+    if TITLES:
+        fig.suptitle(f"What happened to {result['reps_per_scenario']:,} simulated repetitions per scenario",
+                     x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
+    fig.subplots_adjust(left=0.46, right=0.97, top=0.86 if TITLES else 0.93, bottom=0.07)
     fig.savefig(path)
     plt.close(fig)
 
@@ -145,9 +147,10 @@ def correct_rate(result: Dict, path: str, scale: float) -> None:
     handles = [plt.Line2D([], [], marker="o", linestyle="", markersize=8, color=c) for c in (OLD, NEW)]
     ax.legend(handles, ["hackathon logic", "hardened logic"], loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2,
               handletextpad=0.3, columnspacing=1.8)
-    fig.suptitle(f"Repetitions measured correctly (within {TOLERANCE_DEG:.0f}° of the true peak)",
-                 x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
-    fig.subplots_adjust(left=0.40, right=0.97, top=0.84, bottom=0.10)
+    if TITLES:
+        fig.suptitle(f"Repetitions measured correctly (within {TOLERANCE_DEG:.0f}° of the true peak)",
+                     x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
+    fig.subplots_adjust(left=0.40, right=0.97, top=0.84 if TITLES else 0.90, bottom=0.10)
     fig.savefig(path)
     plt.close(fig)
 
@@ -184,11 +187,12 @@ def dial(result: Dict, path: str, scale: float) -> None:
     ax.set_xlabel("Sensitivity floor: movements smaller than this are treated as fidgeting", labelpad=8)
     ax.grid(axis="y")
     ax.set_axisbelow(True)
-    ax.set_title("The dial: hearing stiff joints vs. being fooled by fidgets", pad=26)
+    if TITLES:
+        ax.set_title("The dial: hearing stiff joints vs. being fooled by fidgets", pad=26)
     handles = [plt.Line2D([], [], color=c, linewidth=2.0, marker="o", markersize=6) for _, _, c in series]
     ax.legend(handles, [label for _, label, _ in series], loc="lower left", bbox_to_anchor=(0.0, 0.02),
               handlelength=1.6, fontsize=8.6 * scale)
-    fig.subplots_adjust(left=0.08, right=0.985, top=0.84, bottom=0.15)
+    fig.subplots_adjust(left=0.08, right=0.985, top=0.84 if TITLES else 0.93, bottom=0.15)
     fig.savefig(path)
     plt.close(fig)
 
@@ -261,8 +265,9 @@ def real_examples(path: str, scale: float, count: int = 3) -> None:
     handles = [plt.Line2D([], [], color=c, linewidth=w) for c, w in (("#d4d4d4", 0.9), (OLD, 2.0), (NEW, 2.0))]
     fig.legend(handles, ["raw angle from MediaPipe", "hackathon: 5-frame mean", "hardened: 0.4 s median"],
                loc="upper left", bbox_to_anchor=(0.015, 0.91), ncol=3, handlelength=1.6, columnspacing=1.6)
-    fig.suptitle("Real footage: the hackathon logic ends the measurement at the first dip",
-                 x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
+    if TITLES:
+        fig.suptitle("Real footage: the hackathon logic ends the measurement at the first dip",
+                     x=0.02, ha="left", fontsize=12.5 * scale, fontweight="semibold")
     fig.text(0.02, 0.015, f"Real pose output from the exercise videos in the repo. Chosen by rule, not by eye: the {len(chosen)} real "
              "repetitions on which the hackathon logic was furthest off, among those the hardened logic got right.",
              color=INK_2, fontsize=7.6 * scale)
@@ -275,7 +280,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", default=os.path.join(HERE, "results"))
     parser.add_argument("--scale", type=float, default=1.0, help="text size multiplier")
+    parser.add_argument("--no-titles", action="store_true", help="omit the headline (for slides that have their own)")
     args = parser.parse_args()
+    global TITLES
+    TITLES = not args.no_titles
     with open(os.path.join(HERE, "results", "summary.json")) as handle:
         result = json.load(handle)
     os.makedirs(args.out, exist_ok=True)

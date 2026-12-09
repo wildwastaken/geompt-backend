@@ -18,7 +18,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -38,7 +38,8 @@ log = logging.getLogger("geompt")
 # The clip covers this long before the capture fires and this long after.
 PRE_MEASUREMENT_SECONDS = 2.0
 POST_MEASUREMENT_SECONDS = 1.0
-MAX_FRAME_BYTES = 1_000_000  # a 720p JPEG is ~150 kB; anything near this is not a frame
+MAX_FRAME_BYTES = 1_000_000  # a 720p JPEG is under 150 kB; anything near this is not a frame
+MAX_FRAME_PIXELS = 1920 * 1080  # checked from the JPEG header, before decoding
 JPEG_QUALITY = 80
 MAX_GUIDANCE_POINTS = 50
 
@@ -204,15 +205,23 @@ def create_app(
                     "response_mime_type": "text/plain",
                 },
             )
+            # Pull the first chunk now. A bad key, a retired model or an empty
+            # quota only shows up when the stream is first read, and by then
+            # a streaming response has already sent "200 OK".
+            stream = iter(stream)
+            first = next(stream, None)
         except Exception:
             log.exception("guidance request failed")
             return jsonify(error="The guidance service is unavailable."), 502
 
         def chunks():
-            for chunk in stream:
-                text = getattr(chunk, "text", None)
-                if text:
-                    yield text
+            try:
+                for chunk in ([first] if first is not None else []):
+                    yield getattr(chunk, "text", None) or ""
+                for chunk in stream:
+                    yield getattr(chunk, "text", None) or ""
+            except Exception:
+                log.exception("guidance stream broke off")
 
         return Response(chunks(), mimetype="text/plain")
 
@@ -237,8 +246,7 @@ def create_app(
             return
         if session.pending is not None:  # captured, but the browser left before the post-roll ended
             start_save(session)
-        if hasattr(session.pose, "close"):
-            session.pose.close()
+        close_pose(session.pose)
         log.info("client %s disconnected", request.sid)
 
     @socketio.on("start_processing")
@@ -255,11 +263,16 @@ def create_app(
     @socketio.on("begin_measurement")
     def handle_begin_measurement():
         session = sessions.get(request.sid)
-        if session is None or session.pending is not None:
+        if session is None:
             return
         if session.processing_type not in MODE_TO_LANDMARKS:
             emit("measurement_failed", failure("no_joint"))
             return
+        if session.pending is not None:
+            # "One more try" within a second of the flash: save the capture
+            # that was just confirmed (with a shorter clip) before starting
+            # over. The original overwrote it and the measurement was lost.
+            start_save(session)
         session.capture = RomCapture()
         session.peak_jpeg = None
 
@@ -268,16 +281,29 @@ def create_app(
         session = sessions.get(request.sid)
         if session is None or not isinstance(frame_data, (bytes, bytearray)):
             return
-        if len(frame_data) > MAX_FRAME_BYTES:
+        # Check the size the image *claims* before decoding it: a JPEG well
+        # under the byte limit can declare 7000x7000 pixels, which is 147 MB
+        # once decoded.
+        size = jpeg_size(frame_data) if len(frame_data) <= MAX_FRAME_BYTES else None
+        if size is None or size[0] * size[1] > MAX_FRAME_PIXELS:
             return
         frame = cv2.imdecode(np.frombuffer(frame_data, np.uint8), cv2.IMREAD_COLOR)
         if frame is None:
             return
 
         now = clock()
-        image, angle, confidence = frame_processor(
-            frame, session.processing_type, session.pose, session.side
-        )
+        try:
+            image, angle, confidence = frame_processor(
+                frame, session.processing_type, session.pose, session.side
+            )
+        except Exception:
+            # MediaPipe's graph does not recover once it has raised. Give the
+            # client a fresh tracker and keep the video going; the capture
+            # logic sees this frame as "joint not found".
+            log.exception("pose tracking failed for %s; restarting the tracker", session.sid)
+            close_pose(session.pose)
+            session.pose = pose_factory()
+            image, angle, confidence = frame, None, None
 
         event = None
         capture = session.capture
@@ -376,6 +402,42 @@ def create_app(
             socketio.emit("measurement_failed", failure("save_failed"), to=sid)
 
     return app, socketio
+
+
+def close_pose(pose: object) -> None:
+    try:
+        if hasattr(pose, "close"):
+            pose.close()
+    except Exception:  # a broken tracker must not stop the rest of the cleanup
+        log.exception("could not close the pose tracker")
+
+
+def jpeg_size(data: bytes) -> Optional[Tuple[int, int]]:
+    """(width, height) declared in a JPEG's header, or None if it is not a JPEG.
+
+    Walks the marker segments up to the start-of-frame marker; nothing is
+    decoded, so this is safe to run on untrusted bytes.
+    """
+    if len(data) < 4 or data[0:2] != b"\xff\xd8":
+        return None
+    position = 2
+    while position + 9 <= len(data):
+        if data[position] != 0xFF:
+            return None
+        marker = data[position + 1]
+        if marker == 0xFF:  # padding byte
+            position += 1
+            continue
+        length = int.from_bytes(data[position + 2 : position + 4], "big")
+        # SOF0..SOF15 carry the dimensions (C4, C8 and CC are other tables).
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            height = int.from_bytes(data[position + 5 : position + 7], "big")
+            width = int.from_bytes(data[position + 7 : position + 9], "big")
+            return width, height
+        if length < 2:
+            return None
+        position += 2 + length
+    return None
 
 
 def draw_countdown(image, remaining_seconds: float) -> None:

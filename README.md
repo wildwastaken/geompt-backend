@@ -90,6 +90,14 @@ python -m evaluation.run_eval       # rewrites evaluation/REPORT.md and results/
 python -m evaluation.figures        # redraws the charts above
 ```
 
+The tests drive the server with a scripted camera. To check the whole app in a real browser, with a video file as the webcam (needs the frontend running, `ffmpeg`, and `pip install playwright && playwright install chromium`):
+
+```bash
+python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4"
+```
+
+It signs in, takes a left-arm measurement, checks the chart and that the clip plays in the page, then restarts the server under the open page and measures again. 14 checks; all pass on the development machine (Chrome for Testing, macOS).
+
 ## How it fits together
 
 ```
@@ -106,6 +114,7 @@ config.py          environment-driven settings
 evaluation/        noise profile, synthetic benchmark, real-footage replay, figures
 tests/             unit tests per rule + the whole socket flow end to end
 tools/             stream_video.py: a webcam-free client, also used for latency runs
+                   e2e_browser.py: the whole app in a real browser with a video file as the webcam
 angleAPI/          the very first prototype (server-side webcam); kept for history, not used
 ```
 

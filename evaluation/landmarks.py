@@ -15,7 +15,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
-from rom.geometry import joint_angle
+from rom.geometry import MIN_SEGMENT_RATIO, is_foreshortened, joint_angle
 
 FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "fixtures")
 
@@ -55,8 +55,13 @@ class Fixture:
     def column(self, side: str, part: str) -> np.ndarray:
         return self.xyv[:, LANDMARK_NAMES.index(f"{side}_{part}"), :]
 
-    def angle_stream(self, joint: str, side: str) -> List[Sample]:
-        """The (time, angle, confidence) samples the server would have seen."""
+    def angle_stream(self, joint: str, side: str, view_guard: bool = False) -> List[Sample]:
+        """The (time, angle, confidence) samples the server would have seen.
+
+        ``view_guard`` applies the server's foreshortening check
+        (``rom.geometry.is_foreshortened``). It is off by default so that the
+        evaluation compares the two capture algorithms on identical input.
+        """
         a, b, c = (self.column(side, part) for part in JOINTS[joint])
         scale = np.array([self.width, self.height], dtype=float)
         samples: List[Sample] = []
@@ -67,7 +72,9 @@ class Fixture:
             confidence = float(min(a[i, 2], b[i, 2], c[i, 2]))
             angle = None
             if confidence >= MIN_VISIBILITY:
-                angle = joint_angle(a[i, :2] * scale, b[i, :2] * scale, c[i, :2] * scale)
+                points = (a[i, :2] * scale, b[i, :2] * scale, c[i, :2] * scale)
+                if not (view_guard and is_foreshortened(*points, min_ratio=MIN_SEGMENT_RATIO[joint])):
+                    angle = joint_angle(*points)
             samples.append((float(t), angle, confidence))
         return samples
 

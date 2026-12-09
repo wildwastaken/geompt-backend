@@ -7,10 +7,11 @@ OpenCV or MediaPipe, so it can be unit-tested and replayed offline.
 from .capture import CaptureConfig, Phase, RomCapture
 from .events import CaptureEvent, EventType
 from .filters import RollingMedian
-from .geometry import angle_from_horizontal, joint_angle
+from .geometry import MIN_SEGMENT_RATIO, angle_from_horizontal, is_foreshortened, joint_angle
 from .legacy import LegacyCapture
 
 __all__ = [
+    "MIN_SEGMENT_RATIO",
     "CaptureConfig",
     "CaptureEvent",
     "EventType",
@@ -19,5 +20,6 @@ __all__ = [
     "RollingMedian",
     "RomCapture",
     "angle_from_horizontal",
+    "is_foreshortened",
     "joint_angle",
 ]

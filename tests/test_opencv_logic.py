@@ -86,3 +86,13 @@ def test_coincident_landmarks_do_not_crash():
     points = {"RIGHT_SHOULDER": (0.5, 0.5), "RIGHT_ELBOW": (0.5, 0.5), "RIGHT_WRIST": (0.6, 0.6)}
     image, angle, _ = process_frame(frame(), "elbow", FakePose(points))
     assert angle is None and image.shape == (720, 1280, 3)
+
+
+def test_limb_pointing_at_the_camera_is_not_measured():
+    # Upper arm foreshortened to a stub: MediaPipe still reports 0.9 visibility,
+    # but the 2-D elbow angle is noise, so no angle is produced.
+    to_norm = lambda p: (p[0] / 1280, p[1] / 720)
+    points = {"RIGHT_SHOULDER": to_norm((640, 340)), "RIGHT_ELBOW": to_norm((640, 360)), "RIGHT_WRIST": to_norm((840, 360))}
+    _, angle, confidence = process_frame(frame(), "elbow", FakePose(points))
+    assert angle is None
+    assert confidence == pytest.approx(0.9)

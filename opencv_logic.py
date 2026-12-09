@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import warnings
 
-from rom.geometry import joint_angle
+from rom.geometry import MIN_SEGMENT_RATIO, is_foreshortened, joint_angle
 
 # ignore that specific protobuf warning
 warnings.filterwarnings(
@@ -263,8 +263,24 @@ def process_frame(frame, processing_type, pose_instance, side="right"):
                 ]  # reverted to original calculation
                 positions.append(point_horizontal_offset)  # add as 3rd point
 
+            # A limb pointing at the camera gives a meaningless 2-D angle even
+            # though every landmark is clearly visible; refuse to measure it.
+            # (elbow-horizontal has only one real segment, so it is exempt.)
+            if processing_type in MIN_SEGMENT_RATIO and is_foreshortened(
+                *positions, min_ratio=MIN_SEGMENT_RATIO[processing_type]
+            ):
+                cv2.putText(
+                    image,
+                    "Turn side-on to the camera",
+                    (25, 50),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9,
+                    (0, 0, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
             # check confidence threshold (if enabled)
-            if not USE_CONFIDENCE_THRESHOLD or all(
+            elif not USE_CONFIDENCE_THRESHOLD or all(
                 conf >= confidence_threshold for conf in confidences
             ):
                 # need exactly 3 points for angle calculation

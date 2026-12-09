@@ -1,0 +1,1479 @@
+{
+ "tolerance_deg": 5.0,
+ "reps_per_scenario": 1000,
+ "noise_profile": {
+  "streams": 52,
+  "frames": 59514,
+  "levels": {
+   "typical": {
+    "jitter_sd": 0.75,
+    "glitches_per_min": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   "rough": {
+    "jitter_sd": 1.69,
+    "glitches_per_min": 4.5,
+    "dropouts_per_min": 2.8
+   },
+   "worst_decile": {
+    "jitter_sd": 3.02,
+    "glitches_per_min": 26.0,
+    "dropouts_per_min": 10.3
+   }
+  },
+  "glitch": {
+   "count": 798,
+   "median_deg": 24.6,
+   "p90_deg": 69.1,
+   "max_deg": 151.4,
+   "mean_excess_deg": 19.6,
+   "up_fraction": 0.44,
+   "median_length_s": 0.067,
+   "mean_length_s": 0.083,
+   "p90_length_s": 0.167,
+   "max_length_s": 0.467
+  },
+  "dropout": {
+   "count": 101,
+   "median_length_s": 0.4,
+   "mean_length_s": 0.55,
+   "p90_length_s": 1.47
+  },
+  "per_stream": [
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "frames": 972,
+    "jitter_sd": 4.11,
+    "glitches_per_min": 55.56,
+    "glitch_frame_pct": 7.3,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | left",
+    "frames": 785,
+    "jitter_sd": 5.61,
+    "glitches_per_min": 155.92,
+    "glitch_frame_pct": 17.58,
+    "dropouts_per_min": 17.96
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "frames": 1323,
+    "jitter_sd": 2.59,
+    "glitches_per_min": 4.08,
+    "glitch_frame_pct": 0.3,
+    "dropouts_per_min": 1.36
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | left",
+    "frames": 1218,
+    "jitter_sd": 1.41,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 5.9
+   },
+   {
+    "stream": "hip_abduction_and_adduction | shoulder | right",
+    "frames": 1323,
+    "jitter_sd": 1.05,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 1.36
+   },
+   {
+    "stream": "hip_abduction_and_adduction | shoulder | left",
+    "frames": 1218,
+    "jitter_sd": 0.83,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 5.9
+   },
+   {
+    "stream": "knee_to_chest_stretching | knee | right",
+    "frames": 954,
+    "jitter_sd": 1.16,
+    "glitches_per_min": 3.77,
+    "glitch_frame_pct": 0.31,
+    "dropouts_per_min": 1.88
+   },
+   {
+    "stream": "knee_to_chest_stretching | knee | left",
+    "frames": 700,
+    "jitter_sd": 1.25,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 7.63
+   },
+   {
+    "stream": "knee_to_chest_stretching | elbow | right",
+    "frames": 954,
+    "jitter_sd": 0.4,
+    "glitches_per_min": 1.88,
+    "glitch_frame_pct": 0.1,
+    "dropouts_per_min": 1.88
+   },
+   {
+    "stream": "knee_to_chest_stretching | shoulder | right",
+    "frames": 954,
+    "jitter_sd": 0.55,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 1.88
+   },
+   {
+    "stream": "part1 | elbow | right",
+    "frames": 340,
+    "jitter_sd": 0.17,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 10.3
+   },
+   {
+    "stream": "part1 | elbow | left",
+    "frames": 531,
+    "jitter_sd": 0.68,
+    "glitches_per_min": 6.77,
+    "glitch_frame_pct": 0.38,
+    "dropouts_per_min": 19.94
+   },
+   {
+    "stream": "part1 | shoulder | right",
+    "frames": 340,
+    "jitter_sd": 0.14,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 10.3
+   },
+   {
+    "stream": "part1 | shoulder | left",
+    "frames": 531,
+    "jitter_sd": 0.63,
+    "glitches_per_min": 3.39,
+    "glitch_frame_pct": 0.19,
+    "dropouts_per_min": 19.94
+   },
+   {
+    "stream": "prone_hip_extension | knee | right",
+    "frames": 851,
+    "jitter_sd": 0.27,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "prone_hip_extension | knee | left",
+    "frames": 861,
+    "jitter_sd": 0.33,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "prone_hip_extension | elbow | left",
+    "frames": 861,
+    "jitter_sd": 0.31,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "prone_hip_extension | shoulder | left",
+    "frames": 861,
+    "jitter_sd": 0.1,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | knee | right",
+    "frames": 1667,
+    "jitter_sd": 1.29,
+    "glitches_per_min": 2.16,
+    "glitch_frame_pct": 0.12,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | knee | left",
+    "frames": 1599,
+    "jitter_sd": 1.14,
+    "glitches_per_min": 2.25,
+    "glitch_frame_pct": 0.19,
+    "dropouts_per_min": 2.25
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | elbow | right",
+    "frames": 1102,
+    "jitter_sd": 3.04,
+    "glitches_per_min": 26.11,
+    "glitch_frame_pct": 4.26,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | elbow | left",
+    "frames": 1361,
+    "jitter_sd": 1.98,
+    "glitches_per_min": 5.28,
+    "glitch_frame_pct": 0.15,
+    "dropouts_per_min": 2.64
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | shoulder | right",
+    "frames": 1240,
+    "jitter_sd": 1.99,
+    "glitches_per_min": 8.7,
+    "glitch_frame_pct": 0.97,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | shoulder | left",
+    "frames": 1402,
+    "jitter_sd": 1.42,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 2.57
+   },
+   {
+    "stream": "shoulder_adduction_isometric_towel_squeeze | elbow | right",
+    "frames": 816,
+    "jitter_sd": 0.12,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "shoulder_adduction_isometric_towel_squeeze | elbow | left",
+    "frames": 816,
+    "jitter_sd": 0.68,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "shoulder_adduction_isometric_towel_squeeze | shoulder | right",
+    "frames": 816,
+    "jitter_sd": 0.16,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "shoulder_adduction_isometric_towel_squeeze | shoulder | left",
+    "frames": 816,
+    "jitter_sd": 0.08,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_active_hamstring_stretch | knee | right",
+    "frames": 963,
+    "jitter_sd": 0.16,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_active_hamstring_stretch | knee | left",
+    "frames": 966,
+    "jitter_sd": 0.04,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_active_hamstring_stretch | elbow | left",
+    "frames": 966,
+    "jitter_sd": 0.13,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_active_hamstring_stretch | shoulder | left",
+    "frames": 966,
+    "jitter_sd": 0.16,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | knee | right",
+    "frames": 398,
+    "jitter_sd": 0.14,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | knee | left",
+    "frames": 398,
+    "jitter_sd": 0.15,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | elbow | right",
+    "frames": 398,
+    "jitter_sd": 3.03,
+    "glitches_per_min": 36.18,
+    "glitch_frame_pct": 4.52,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | shoulder | right",
+    "frames": 398,
+    "jitter_sd": 3.03,
+    "glitches_per_min": 45.23,
+    "glitch_frame_pct": 7.79,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "frames": 2420,
+    "jitter_sd": 1.01,
+    "glitches_per_min": 1.48,
+    "glitch_frame_pct": 0.25,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "frames": 2391,
+    "jitter_sd": 1.46,
+    "glitches_per_min": 3.74,
+    "glitch_frame_pct": 0.59,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "supported_shoulder_rotation | shoulder | right",
+    "frames": 2311,
+    "jitter_sd": 0.73,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 3.09
+   },
+   {
+    "stream": "supported_shoulder_rotation | shoulder | left",
+    "frames": 2345,
+    "jitter_sd": 0.37,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 2.29
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | knee | right",
+    "frames": 641,
+    "jitter_sd": 0.64,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | knee | left",
+    "frames": 641,
+    "jitter_sd": 0.77,
+    "glitches_per_min": 2.24,
+    "glitch_frame_pct": 0.47,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | elbow | right",
+    "frames": 641,
+    "jitter_sd": 0.39,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | elbow | left",
+    "frames": 641,
+    "jitter_sd": 1.07,
+    "glitches_per_min": 8.98,
+    "glitch_frame_pct": 0.94,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | shoulder | right",
+    "frames": 641,
+    "jitter_sd": 0.19,
+    "glitches_per_min": 0.0,
+    "glitch_frame_pct": 0.0,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "tfl_it_band_stretch_standing | shoulder | left",
+    "frames": 641,
+    "jitter_sd": 0.43,
+    "glitches_per_min": 2.24,
+    "glitch_frame_pct": 0.62,
+    "dropouts_per_min": 0.0
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | knee | right",
+    "frames": 1956,
+    "jitter_sd": 1.93,
+    "glitches_per_min": 3.68,
+    "glitch_frame_pct": 0.41,
+    "dropouts_per_min": 21.32
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | knee | left",
+    "frames": 2013,
+    "jitter_sd": 2.92,
+    "glitches_per_min": 25.01,
+    "glitch_frame_pct": 2.73,
+    "dropouts_per_min": 13.05
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "frames": 2132,
+    "jitter_sd": 1.99,
+    "glitches_per_min": 15.18,
+    "glitch_frame_pct": 2.72,
+    "dropouts_per_min": 4.19
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "frames": 2642,
+    "jitter_sd": 3.26,
+    "glitches_per_min": 42.88,
+    "glitch_frame_pct": 7.23,
+    "dropouts_per_min": 1.36
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "frames": 2135,
+    "jitter_sd": 1.61,
+    "glitches_per_min": 4.21,
+    "glitch_frame_pct": 0.84,
+    "dropouts_per_min": 4.18
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "frames": 2658,
+    "jitter_sd": 2.61,
+    "glitches_per_min": 25.03,
+    "glitch_frame_pct": 3.76,
+    "dropouts_per_min": 0.0
+   }
+  ]
+ },
+ "synthetic": {
+  "standard_typical": {
+   "title": "Standard rep, typical tracking",
+   "why": "The demo case: a healthy range of motion on a good webcam.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.64,
+    "p95_abs_error_deg": 0.97,
+    "mean_signed_error_deg": 0.63,
+    "worst_underestimate_deg": -0.01,
+    "median_capture_delay_s": 1.04,
+    "no_result_reasons": {}
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.35,
+    "p95_abs_error_deg": 0.67,
+    "mean_signed_error_deg": 0.35,
+    "worst_underestimate_deg": -0.33,
+    "median_capture_delay_s": 1.21,
+    "no_result_reasons": {}
+   }
+  },
+  "standard_rough": {
+   "title": "Standard rep, rough tracking",
+   "why": "Noise of the 75th-percentile stream: loose clothing, poor light.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 87.7,
+    "too_low_pct": 1.7,
+    "too_high_pct": 5.6,
+    "no_result_pct": 5.0,
+    "median_abs_error_deg": 1.48,
+    "p95_abs_error_deg": 12.29,
+    "mean_signed_error_deg": 1.5,
+    "worst_underestimate_deg": -113.73,
+    "median_capture_delay_s": 1.04,
+    "no_result_reasons": {
+     "missing_landmarks": 50
+    }
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 93.5,
+    "too_low_pct": 0.7,
+    "too_high_pct": 0.9,
+    "no_result_pct": 4.9,
+    "median_abs_error_deg": 0.85,
+    "p95_abs_error_deg": 1.72,
+    "mean_signed_error_deg": 0.57,
+    "worst_underestimate_deg": -118.82,
+    "median_capture_delay_s": 1.23,
+    "no_result_reasons": {
+     "landmarks_lost": 49
+    }
+   }
+  },
+  "standard_worst": {
+   "title": "Standard rep, worst-decile tracking",
+   "why": "Noise of the 90th-percentile stream: partial occlusion, lying down.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 50.9,
+    "too_low_pct": 6.2,
+    "too_high_pct": 23.5,
+    "no_result_pct": 19.4,
+    "median_abs_error_deg": 3.29,
+    "p95_abs_error_deg": 49.6,
+    "mean_signed_error_deg": 3.07,
+    "worst_underestimate_deg": -124.58,
+    "median_capture_delay_s": 0.99,
+    "no_result_reasons": {
+     "missing_landmarks": 194
+    }
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 75.8,
+    "too_low_pct": 2.4,
+    "too_high_pct": 6.0,
+    "no_result_pct": 15.8,
+    "median_abs_error_deg": 1.69,
+    "p95_abs_error_deg": 26.62,
+    "mean_signed_error_deg": 1.23,
+    "worst_underestimate_deg": -136.49,
+    "median_capture_delay_s": 1.2,
+    "no_result_reasons": {
+     "landmarks_lost": 158
+    }
+   }
+  },
+  "limited_rom": {
+   "title": "Stiff joint (16-24 deg of motion)",
+   "why": "The patients who most need tracking move the least.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 60.4,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 39.6,
+    "median_abs_error_deg": 0.66,
+    "p95_abs_error_deg": 0.99,
+    "mean_signed_error_deg": 0.66,
+    "worst_underestimate_deg": 0.14,
+    "median_capture_delay_s": 1.95,
+    "no_result_reasons": {
+     "never_finished": 396
+    }
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.39,
+    "p95_abs_error_deg": 0.69,
+    "mean_signed_error_deg": 0.38,
+    "worst_underestimate_deg": -0.45,
+    "median_capture_delay_s": 1.54,
+    "no_result_reasons": {}
+   }
+  },
+  "settling": {
+   "title": "Still getting into position at 'go'",
+   "why": "The countdown ends while the patient is lowering the limb 20-45 deg to the start position.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 38.4,
+    "too_low_pct": 61.6,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 34.34,
+    "p95_abs_error_deg": 113.51,
+    "mean_signed_error_deg": -42.06,
+    "worst_underestimate_deg": -127.48,
+    "median_capture_delay_s": 1.07,
+    "no_result_reasons": {}
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.37,
+    "p95_abs_error_deg": 0.67,
+    "mean_signed_error_deg": 0.36,
+    "worst_underestimate_deg": -0.53,
+    "median_capture_delay_s": 1.22,
+    "no_result_reasons": {}
+   }
+  },
+  "slow_stream": {
+   "title": "Slow connection (8-15 fps)",
+   "why": "A phone on home wifi does not deliver 30 frames a second.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.44,
+    "p95_abs_error_deg": 0.86,
+    "mean_signed_error_deg": 0.43,
+    "worst_underestimate_deg": -0.64,
+    "median_capture_delay_s": 1.73,
+    "no_result_reasons": {}
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.49,
+    "p95_abs_error_deg": 0.99,
+    "mean_signed_error_deg": 0.49,
+    "worst_underestimate_deg": -0.64,
+    "median_capture_delay_s": 1.29,
+    "no_result_reasons": {}
+   }
+  },
+  "small_fidget": {
+   "title": "Small fidget (6-14 deg) before the rep",
+   "why": "A posture shuffle that neither algorithm should mistake for the rep.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.63,
+    "p95_abs_error_deg": 0.97,
+    "mean_signed_error_deg": 0.63,
+    "worst_underestimate_deg": -0.25,
+    "median_capture_delay_s": 1.02,
+    "no_result_reasons": {}
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.36,
+    "p95_abs_error_deg": 0.67,
+    "mean_signed_error_deg": 0.35,
+    "worst_underestimate_deg": -0.51,
+    "median_capture_delay_s": 1.2,
+    "no_result_reasons": {}
+   }
+  },
+  "large_fidget": {
+   "title": "Large fidget (15-19 deg) before the rep",
+   "why": "Above the new 15 deg sensitivity floor but below the old 20: the trade-off made visible.",
+   "hackathon": {
+    "n": 1000,
+    "correct_pct": 100.0,
+    "too_low_pct": 0.0,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 0.64,
+    "p95_abs_error_deg": 0.97,
+    "mean_signed_error_deg": 0.64,
+    "worst_underestimate_deg": -0.04,
+    "median_capture_delay_s": 1.05,
+    "no_result_reasons": {}
+   },
+   "hardened": {
+    "n": 1000,
+    "correct_pct": 41.1,
+    "too_low_pct": 58.9,
+    "too_high_pct": 0.0,
+    "no_result_pct": 0.0,
+    "median_abs_error_deg": 42.26,
+    "p95_abs_error_deg": 125.01,
+    "mean_signed_error_deg": -46.91,
+    "worst_underestimate_deg": -134.68,
+    "median_capture_delay_s": 1.24,
+    "no_result_reasons": {}
+   }
+  }
+ },
+ "window_sweep": {
+  "0.15": {
+   "rough_wrong_pct": 5.7,
+   "worst_decile_wrong_pct": 28.3,
+   "quick_rep_worst_underestimate_deg": -1.15,
+   "quick_rep_correct_pct": 100.0,
+   "median_capture_delay_s": 1.1
+  },
+  "0.25": {
+   "rough_wrong_pct": 3.7,
+   "worst_decile_wrong_pct": 18.2,
+   "quick_rep_worst_underestimate_deg": -2.08,
+   "quick_rep_correct_pct": 100.0,
+   "median_capture_delay_s": 1.16
+  },
+  "0.33": {
+   "rough_wrong_pct": 2.4,
+   "worst_decile_wrong_pct": 15.8,
+   "quick_rep_worst_underestimate_deg": -3.45,
+   "quick_rep_correct_pct": 100.0,
+   "median_capture_delay_s": 1.2
+  },
+  "0.4": {
+   "rough_wrong_pct": 1.4,
+   "worst_decile_wrong_pct": 12.5,
+   "quick_rep_worst_underestimate_deg": -4.53,
+   "quick_rep_correct_pct": 100.0,
+   "median_capture_delay_s": 1.24
+  },
+  "0.5": {
+   "rough_wrong_pct": 0.7,
+   "worst_decile_wrong_pct": 7.8,
+   "quick_rep_worst_underestimate_deg": -8.27,
+   "quick_rep_correct_pct": 95.0,
+   "median_capture_delay_s": 1.28
+  },
+  "0.6": {
+   "rough_wrong_pct": 0.4,
+   "worst_decile_wrong_pct": 6.5,
+   "quick_rep_worst_underestimate_deg": -11.68,
+   "quick_rep_correct_pct": 70.2,
+   "median_capture_delay_s": 1.34
+  },
+  "0.8": {
+   "rough_wrong_pct": 0.2,
+   "worst_decile_wrong_pct": 3.0,
+   "quick_rep_worst_underestimate_deg": -23.12,
+   "quick_rep_correct_pct": 22.2,
+   "median_capture_delay_s": 1.44
+  }
+ },
+ "floor_sweep": {
+  "8.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 37.2,
+   "large_fidget": 0.0
+  },
+  "10.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 59.0,
+   "large_fidget": 0.0
+  },
+  "12.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 89.8,
+   "large_fidget": 0.0
+  },
+  "15.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 100.0,
+   "large_fidget": 42.5
+  },
+  "18.0": {
+   "limited_rom": 85.0,
+   "small_fidget": 100.0,
+   "large_fidget": 99.2
+  },
+  "20.0": {
+   "limited_rom": 60.8,
+   "small_fidget": 100.0,
+   "large_fidget": 100.0
+  }
+ },
+ "real_replay": {
+  "reps": 92,
+  "streams": 20,
+  "summary": {
+   "hackathon": {
+    "n": 92,
+    "correct_pct": 54.3,
+    "too_low_pct": 10.9,
+    "too_high_pct": 30.4,
+    "no_result_pct": 4.3,
+    "median_abs_error_deg": 3.96,
+    "p95_abs_error_deg": 39.37,
+    "mean_signed_error_deg": 2.92,
+    "worst_underestimate_deg": -61.47,
+    "median_capture_delay_s": null,
+    "no_result_reasons": {
+     "low_confidence": 4
+    }
+   },
+   "hardened": {
+    "n": 92,
+    "correct_pct": 66.3,
+    "too_low_pct": 7.6,
+    "too_high_pct": 20.7,
+    "no_result_pct": 5.4,
+    "median_abs_error_deg": 2.13,
+    "p95_abs_error_deg": 24.82,
+    "mean_signed_error_deg": 0.86,
+    "worst_underestimate_deg": -86.04,
+    "median_capture_delay_s": null,
+    "no_result_reasons": {
+     "low_confidence": 4,
+     "never_finished": 1
+    }
+   }
+  },
+  "detail": [
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 22.7,
+    "reference": 150.0,
+    "hackathon": 3.4,
+    "hardened": 4.2
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 27.8,
+    "reference": 80.1,
+    "hackathon": 6.6,
+    "hardened": 6.3
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 32.6,
+    "reference": 160.0,
+    "hackathon": 3.7,
+    "hardened": -0.5
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 34.7,
+    "reference": 150.3,
+    "hackathon": 14.6,
+    "hardened": 7.7
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 40.6,
+    "reference": 159.3,
+    "hackathon": 2.1,
+    "hardened": 1.3
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 42.6,
+    "reference": 132.1,
+    "hackathon": 12.9,
+    "hardened": 8.5
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | right",
+    "peak_time": 43.8,
+    "reference": 151.1,
+    "hackathon": -61.5,
+    "hardened": -86.0
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | left",
+    "peak_time": 19.1,
+    "reference": 155.0,
+    "hackathon": 21.0,
+    "hardened": 17.9
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | left",
+    "peak_time": 20.5,
+    "reference": 128.4,
+    "hackathon": "no_result",
+    "hardened": "no_result"
+   },
+   {
+    "stream": "hip_abduction_and_adduction | knee | left",
+    "peak_time": 45.7,
+    "reference": 116.1,
+    "hackathon": "no_result",
+    "hardened": "no_result"
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 7.1,
+    "reference": 157.9,
+    "hackathon": 16.5,
+    "hardened": 13.2
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 17.2,
+    "reference": 135.0,
+    "hackathon": 4.8,
+    "hardened": 3.1
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 21.6,
+    "reference": 152.4,
+    "hackathon": 1.6,
+    "hardened": 0.8
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 25.0,
+    "reference": 146.3,
+    "hackathon": 2.0,
+    "hardened": 1.5
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 29.7,
+    "reference": 165.0,
+    "hackathon": -10.9,
+    "hardened": -11.8
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 37.5,
+    "reference": 153.5,
+    "hackathon": 1.3,
+    "hardened": 0.5
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | right",
+    "peak_time": 45.7,
+    "reference": 152.8,
+    "hackathon": 0.9,
+    "hardened": "no_result"
+   },
+   {
+    "stream": "hip_abduction_and_adduction | elbow | left",
+    "peak_time": 30.0,
+    "reference": 169.2,
+    "hackathon": 0.4,
+    "hardened": 0.3
+   },
+   {
+    "stream": "hip_abduction_and_adduction | shoulder | right",
+    "peak_time": 19.2,
+    "reference": 49.0,
+    "hackathon": 1.5,
+    "hardened": 1.1
+   },
+   {
+    "stream": "hip_abduction_and_adduction | shoulder | right",
+    "peak_time": 38.1,
+    "reference": 27.0,
+    "hackathon": 0.3,
+    "hardened": 0.2
+   },
+   {
+    "stream": "hip_internal_rotation_mmt | shoulder | right",
+    "peak_time": 11.4,
+    "reference": 138.2,
+    "hackathon": "no_result",
+    "hardened": 10.8
+   },
+   {
+    "stream": "knee_to_chest_stretching | knee | right",
+    "peak_time": 23.3,
+    "reference": 89.3,
+    "hackathon": 0.2,
+    "hardened": 0.1
+   },
+   {
+    "stream": "knee_to_chest_stretching | elbow | right",
+    "peak_time": 13.8,
+    "reference": 94.9,
+    "hackathon": 2.6,
+    "hardened": 2.1
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | knee | right",
+    "peak_time": 15.7,
+    "reference": 161.6,
+    "hackathon": 14.5,
+    "hardened": 6.7
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | elbow | right",
+    "peak_time": 16.3,
+    "reference": 153.4,
+    "hackathon": -28.0,
+    "hardened": 1.7
+   },
+   {
+    "stream": "seated_spinal_rotation_stretch | shoulder | right",
+    "peak_time": 19.3,
+    "reference": 66.8,
+    "hackathon": 4.9,
+    "hardened": 2.3
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | elbow | right",
+    "peak_time": 8.9,
+    "reference": 151.6,
+    "hackathon": 17.5,
+    "hardened": 10.3
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | elbow | right",
+    "peak_time": 11.6,
+    "reference": 158.3,
+    "hackathon": 10.8,
+    "hardened": 3.6
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | shoulder | right",
+    "peak_time": 9.0,
+    "reference": 135.0,
+    "hackathon": 38.8,
+    "hardened": 30.8
+   },
+   {
+    "stream": "supine_assisted_shoulder_external_rotation | shoulder | right",
+    "peak_time": 11.6,
+    "reference": 130.5,
+    "hackathon": 31.7,
+    "hardened": 14.6
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "peak_time": 20.4,
+    "reference": 137.3,
+    "hackathon": 0.2,
+    "hardened": 0.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "peak_time": 31.7,
+    "reference": 131.5,
+    "hackathon": 0.2,
+    "hardened": 0.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "peak_time": 46.1,
+    "reference": 128.6,
+    "hackathon": 0.8,
+    "hardened": 0.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "peak_time": 58.3,
+    "reference": 86.3,
+    "hackathon": 0.8,
+    "hardened": 0.2
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | right",
+    "peak_time": 61.8,
+    "reference": 133.7,
+    "hackathon": 0.2,
+    "hardened": 0.0
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 30.8,
+    "reference": 51.6,
+    "hackathon": 0.2,
+    "hardened": 0.2
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 33.4,
+    "reference": 59.4,
+    "hackathon": -7.6,
+    "hardened": -7.6
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 36.0,
+    "reference": 48.8,
+    "hackathon": 1.2,
+    "hardened": 1.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 37.8,
+    "reference": 57.2,
+    "hackathon": 1.1,
+    "hardened": 0.5
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 40.2,
+    "reference": 52.1,
+    "hackathon": 0.8,
+    "hardened": 0.5
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 41.9,
+    "reference": 58.6,
+    "hackathon": -0.3,
+    "hardened": -0.9
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 45.2,
+    "reference": 64.1,
+    "hackathon": 1.3,
+    "hardened": 1.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 50.6,
+    "reference": 104.8,
+    "hackathon": -39.4,
+    "hardened": -39.5
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 58.6,
+    "reference": 40.2,
+    "hackathon": 4.7,
+    "hardened": 2.9
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 65.5,
+    "reference": 57.4,
+    "hackathon": 0.8,
+    "hardened": 0.6
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 67.8,
+    "reference": 60.4,
+    "hackathon": 0.5,
+    "hardened": 0.3
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 70.1,
+    "reference": 52.0,
+    "hackathon": 1.1,
+    "hardened": 0.9
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 72.2,
+    "reference": 58.4,
+    "hackathon": 0.2,
+    "hardened": 0.1
+   },
+   {
+    "stream": "supported_shoulder_rotation | elbow | left",
+    "peak_time": 74.2,
+    "reference": 56.2,
+    "hackathon": 0.6,
+    "hardened": 0.6
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | knee | right",
+    "peak_time": 54.6,
+    "reference": 133.9,
+    "hackathon": 8.7,
+    "hardened": 2.3
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 9.6,
+    "reference": 161.5,
+    "hackathon": 9.3,
+    "hardened": 7.7
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 11.5,
+    "reference": 177.2,
+    "hackathon": -6.4,
+    "hardened": -8.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 16.0,
+    "reference": 130.7,
+    "hackathon": 4.1,
+    "hardened": 1.2
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 18.6,
+    "reference": 158.6,
+    "hackathon": 4.5,
+    "hardened": 2.9
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 30.6,
+    "reference": 144.0,
+    "hackathon": 3.7,
+    "hardened": 2.5
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 37.8,
+    "reference": 126.6,
+    "hackathon": 6.5,
+    "hardened": 3.7
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 45.8,
+    "reference": 129.6,
+    "hackathon": 8.3,
+    "hardened": 5.9
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | right",
+    "peak_time": 57.4,
+    "reference": 141.4,
+    "hackathon": "no_result",
+    "hardened": "no_result"
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 6.3,
+    "reference": 143.4,
+    "hackathon": 3.7,
+    "hardened": 2.6
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 11.8,
+    "reference": 171.4,
+    "hackathon": 2.5,
+    "hardened": 0.8
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 18.1,
+    "reference": 169.5,
+    "hackathon": 5.5,
+    "hardened": 0.5
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 30.9,
+    "reference": 173.0,
+    "hackathon": 1.0,
+    "hardened": -0.8
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 37.7,
+    "reference": 155.2,
+    "hackathon": 2.8,
+    "hardened": 0.9
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 40.2,
+    "reference": 153.4,
+    "hackathon": 7.7,
+    "hardened": "no_result"
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 44.2,
+    "reference": 163.8,
+    "hackathon": 5.4,
+    "hardened": 2.4
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 53.3,
+    "reference": 173.6,
+    "hackathon": 0.4,
+    "hardened": -1.4
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 55.9,
+    "reference": 97.7,
+    "hackathon": 1.7,
+    "hardened": 0.8
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 57.4,
+    "reference": 84.3,
+    "hackathon": 53.9,
+    "hardened": 21.3
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 60.9,
+    "reference": 151.1,
+    "hackathon": -51.0,
+    "hardened": 2.8
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 64.1,
+    "reference": 154.2,
+    "hackathon": 13.2,
+    "hardened": 9.0
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 66.9,
+    "reference": 173.6,
+    "hackathon": 1.6,
+    "hardened": 0.2
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 68.4,
+    "reference": 158.8,
+    "hackathon": -3.3,
+    "hardened": 8.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 73.1,
+    "reference": 179.1,
+    "hackathon": -29.4,
+    "hardened": 0.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 78.4,
+    "reference": 142.9,
+    "hackathon": 22.2,
+    "hardened": 10.5
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | elbow | left",
+    "peak_time": 83.5,
+    "reference": 172.9,
+    "hackathon": -12.1,
+    "hardened": 2.6
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "peak_time": 14.7,
+    "reference": 85.5,
+    "hackathon": 7.3,
+    "hardened": 5.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "peak_time": 18.9,
+    "reference": 72.5,
+    "hackathon": 3.5,
+    "hardened": 2.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "peak_time": 30.7,
+    "reference": 87.4,
+    "hackathon": 3.8,
+    "hardened": 3.0
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "peak_time": 37.9,
+    "reference": 72.3,
+    "hackathon": 5.1,
+    "hardened": 3.2
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | right",
+    "peak_time": 45.9,
+    "reference": 83.4,
+    "hackathon": 5.9,
+    "hardened": 3.7
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 4.9,
+    "reference": 53.3,
+    "hackathon": 5.4,
+    "hardened": 4.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 28.5,
+    "reference": 153.2,
+    "hackathon": 0.1,
+    "hardened": 0.1
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 35.6,
+    "reference": 150.7,
+    "hackathon": 0.4,
+    "hardened": 0.2
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 40.4,
+    "reference": 136.6,
+    "hackathon": 3.0,
+    "hardened": 0.6
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 43.8,
+    "reference": 146.7,
+    "hackathon": 0.7,
+    "hardened": 0.3
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 48.8,
+    "reference": 159.1,
+    "hackathon": 1.7,
+    "hardened": 1.0
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 58.9,
+    "reference": 60.0,
+    "hackathon": 31.9,
+    "hardened": 6.7
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 62.0,
+    "reference": 62.7,
+    "hackathon": 64.4,
+    "hardened": 29.3
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 64.0,
+    "reference": 102.2,
+    "hackathon": 9.2,
+    "hardened": -1.2
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 65.9,
+    "reference": 116.8,
+    "hackathon": 10.3,
+    "hardened": -24.8
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 71.2,
+    "reference": 172.3,
+    "hackathon": -46.2,
+    "hardened": -51.4
+   },
+   {
+    "stream": "wand_shoulder_abduction_pursuit_physical_therapy | shoulder | left",
+    "peak_time": 80.7,
+    "reference": 167.3,
+    "hackathon": 4.6,
+    "hardened": 1.7
+   }
+  ]
+ }
+}

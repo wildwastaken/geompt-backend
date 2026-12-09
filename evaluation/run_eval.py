@@ -164,12 +164,13 @@ def write_report(result: Dict, path: str) -> None:
         "",
         f"A capture is *correct* when it lands within {TOLERANCE_DEG:.0f} degrees of the true peak, "
         "*wrong* when a number was saved that is further off than that, and *none* when the attempt "
-        "failed or never finished. For a clinician a wrong number is worse than none.",
+        "failed or never finished. In this benchmark a wrong number counts as worse than none.",
         "",
         "## 1. How noisy is real pose output?",
         "",
-        f"Measured on {profile['streams']} joint-angle streams ({profile['frames']:,} frames) from the "
-        "12 exercise videos that ship with the frontend (`evaluation/noise_profile.py`).",
+        f"Measured on {profile['streams']} joint-angle streams ({profile['frames']:,} angle samples, one per video frame "
+        f"per stream) from {len({r['stream'].split(' | ')[0] for r in profile['per_stream']})} of the 12 exercise videos "
+        "that ship with the frontend; a video whose streams are mostly untracked is left out (`evaluation/noise_profile.py`).",
         "",
         _row(["Noise level", "Jitter SD (deg)", "Glitches / min", "Dropouts / min"]),
         _row(["---"] * 4),

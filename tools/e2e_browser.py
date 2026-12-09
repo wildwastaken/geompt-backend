@@ -13,8 +13,9 @@ and what happens to an open page when the server restarts.
     python tools/e2e_browser.py "../frontend/public/videos/Wand Shoulder Abduction _ Pursuit Physical Therapy.mp4" --expect 152
 
 The defaults loop seconds 16.0-30.6 of that video: one left-arm abduction that
-starts and ends at rest, peaking at about 152 degrees (a 0.5 s median of the
-recorded landmarks). A loop that cut mid-movement would jump back to rest at the
+starts and ends at rest, peaking at about 152 degrees as MediaPipe itself
+reports it (a 0.5 s median of the recorded landmarks). So --expect checks the
+whole chain end to end, not accuracy against a goniometer. A loop that cut mid-movement would jump back to rest at the
 seam, which looks like a real fall and gives a lower, legitimately captured peak.
 
 Needs ffmpeg (to cut the stretch of video the fake webcam loops). Exits 0 only

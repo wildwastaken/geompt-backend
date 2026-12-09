@@ -6,12 +6,12 @@ Results: [REPORT.md](REPORT.md) (generated). This file is the method.
 
 ## The two algorithms
 
-- **hackathon** is `rom/legacy.py`, the logic that ran at HackMIT ported line-for-line out of the Socket.IO handler. `tests/test_legacy_port.py` feeds 300 random streams to the port and to a verbatim copy of the original code (`tests/reference_legacy.py`) and requires identical behaviour on every frame, so "the old algorithm" in every table really is the old algorithm.
+- **hackathon** is `rom/legacy.py`, the logic that ran at HackMIT ported line-for-line out of the Socket.IO handler (taken from upstream `55a48e9`; its capture logic is identical to the Sep 15 2024 code, commit `275b3d0`). `tests/test_legacy_port.py` feeds 300 random streams to the port and to a verbatim copy of the original code (`tests/reference_legacy.py`) and requires identical behaviour on every frame, so "the old algorithm" in every table really is the old algorithm.
 - **hardened** is `rom/capture.py`.
 
 Both consume the same thing: a stream of `(time, angle, confidence)` samples.
 
-## Three kinds of evidence
+## Four kinds of evidence
 
 | | Ground truth | Realism | Used for |
 |---|---|---|---|
@@ -22,19 +22,19 @@ Both consume the same thing: a stream of `(time, angle, confidence)` samples.
 
 ### 1. Where the noise comes from
 
-`extract_landmarks.py` runs MediaPipe Pose (same settings as the server) over the 12 exercise videos in the frontend repo and stores the limb landmarks per frame in `fixtures/` (1.7 MB). `noise_profile.py` turns every joint/side stream with enough data (52 of them, 59,514 frames) into three numbers:
+`extract_landmarks.py` runs MediaPipe Pose (same settings as the server) over the 12 exercise videos in the frontend repo and stores the limb landmarks per frame in `fixtures/` (1.7 MB; about 15,500 video frames). `noise_profile.py` turns every joint/side stream with enough data (52 of them, from 11 of the videos; 59,514 angle samples, one per frame per stream) into three numbers:
 
 - **jitter**: standard deviation around a 0.5 s centred median, glitch frames excluded
 - **glitches**: frames more than 15° from that median, with their size and duration
 - **dropouts**: stretches where the joint is not detected (up to 2 s; longer is a scene cut)
 
-The benchmark's "typical", "rough" and "worst decile" noise levels are the median, 75th and 90th percentile stream. Glitch sizes and glitch / dropout durations are drawn from distributions matched to the pooled data, including the long tail that no filter can remove.
+The benchmark's "typical", "rough" and "worst decile" noise levels take the median, 75th and 90th percentile of each noise measure (jitter, glitch rate, dropout rate) across the 52 streams. Glitch sizes and glitch / dropout durations are drawn from distributions matched to the pooled data, including the long tail that no filter can remove.
 
 ### 2. The synthetic benchmark
 
 A repetition is rest → rise → hold → fall → rest with a smooth (minimum-jerk) profile, so the true peak is known exactly. Scenarios vary what a demo never does: a stiff joint, a patient still moving when the countdown ends, a slow connection, a fidget before the rep.
 
-Tuning and reporting use different random seeds (`scenarios.TEST_SEED_OFFSET`): the window and floor were chosen on "dev" seeds; the reported table is on separate seeds, used to confirm a choice and never to make one.
+Tuning and reporting use different random seeds (`scenarios.TEST_SEED_OFFSET`): the window and floor were chosen on "dev" seeds, and the reported table is on separate seeds. One exception to state plainly: when the default floor moved from 15° to 16° (commit `78b19dc`), the held-out results for 15°, 16° and 17° were looked at as well. The dev-seed sweep alone picks 16° by the same rule (the highest floor that measures every stiff-joint repetition), so the reported number is what a clean process would have produced, but those seeds are no longer untouched for that one choice.
 
 Two scenarios are there to keep the comparison honest rather than to flatter the new logic: "small fidget" (both should ignore it) and "large fidget" (the new logic is expected to do worse, and does).
 

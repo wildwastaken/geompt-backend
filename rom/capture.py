@@ -16,7 +16,7 @@ at 30 fps on a laptop and 10 fps on a slow phone connection.
 
 This module is deliberately free of Flask, Socket.IO, OpenCV and MediaPipe:
 it takes ``(time, angle, confidence)`` samples and returns events, which is
-what makes it possible to replay recorded motion through it in ``eval/`` and
+what makes it possible to replay recorded motion through it in ``evaluation/`` and
 to unit-test every rule in ``tests/``.
 """
 

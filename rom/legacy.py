@@ -3,9 +3,13 @@
 At the hackathon this logic lived inline in the ``send_frame`` Socket.IO
 handler in ``main.py`` (upstream commit 55a48e9, lines 285-372), tangled up
 with frame encoding and Firebase uploads, which made it impossible to test.
+The capture logic at that commit (Hector's April 2025 cleanup) is the logic
+that ran at HackMIT: diffed against the last September 2024 version of
+``main.py`` (commit 275b3d0, Sep 15 2024), the handler differs only in
+variable names, logging and JPEG quality.
 
 It is preserved here *unchanged in behaviour* for one reason: so the
-evaluation harness in ``eval/`` can replay the exact same motion through the
+evaluation harness in ``evaluation/`` can replay the exact same motion through the
 old algorithm and the new one (``rom.capture.RomCapture``) and report the
 difference with numbers instead of opinions. The server does not use this
 class.

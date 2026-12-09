@@ -1,6 +1,7 @@
 """The hackathon measurement logic, copied from upstream ``main.py``.
 
-Source: GeomPT/backend@55a48e9, ``handle_send_frame`` lines 285-372 and
+Source: GeomPT/backend@55a48e9 (its capture logic is unchanged from the
+HackMIT version, commit 275b3d0 of Sep 15 2024), ``handle_send_frame`` lines 285-372 and
 ``save_measurement`` lines 462-471, plus the 0.3 visibility gate from
 ``opencv_logic.process_frame``. The only edits are mechanical: the socket
 emits / uploads are replaced by a returned tuple, ``time.time()`` by the

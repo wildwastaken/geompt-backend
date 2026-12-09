@@ -12,7 +12,8 @@ class RollingMedian:
 
     Why a median and not the hackathon's 5-frame mean: pose estimators do not
     fail gently. A landmark occasionally jumps to the wrong limb for a frame
-    or two, which shows up as a 50-170 degree spike in the angle. A mean lets
+    or two, which shows up as a spike in the angle (in the repo's real pose
+    output: about 25 degrees at the median, up to about 150). A mean lets
     one spike drag the output by spike/5; a median ignores it completely as
     long as fewer than half of the samples in the window are bad.
 

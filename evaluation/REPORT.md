@@ -27,12 +27,12 @@ A *glitch* is a frame more than 15 degrees away from a 0.5 s centred median. Acr
 | --- | --- | --- | --- | --- |
 | Standard rep, typical tracking | 100.0% / 0.0% / 0.0% | **100.0% / 0.0% / 0.0%** | 0.64 → 0.35 | 1.04 → 1.21 |
 | Standard rep, rough tracking | 87.7% / 7.3% / 5.0% | **93.5% / 1.6% / 4.9%** | 1.48 → 0.85 | 1.04 → 1.23 |
-| Standard rep, worst-decile tracking | 50.9% / 29.7% / 19.4% | **75.8% / 8.4% / 15.8%** | 3.29 → 1.69 | 0.99 → 1.2 |
+| Standard rep, worst-decile tracking | 50.9% / 29.7% / 19.4% | **76.1% / 8.0% / 15.9%** | 3.29 → 1.69 | 0.99 → 1.2 |
 | Stiff joint (16-24 deg of motion) | 60.4% / 0.0% / 39.6% | **100.0% / 0.0% / 0.0%** | 0.66 → 0.39 | 1.95 → 1.54 |
 | Still getting into position at 'go' | 38.4% / 61.6% / 0.0% | **100.0% / 0.0% / 0.0%** | 34.34 → 0.37 | 1.07 → 1.22 |
 | Slow connection (8-15 fps) | 100.0% / 0.0% / 0.0% | **100.0% / 0.0% / 0.0%** | 0.44 → 0.49 | 1.73 → 1.29 |
 | Small fidget (6-14 deg) before the rep | 100.0% / 0.0% / 0.0% | **100.0% / 0.0% / 0.0%** | 0.63 → 0.36 | 1.02 → 1.2 |
-| Large fidget (15-19 deg) before the rep | 100.0% / 0.0% / 0.0% | **41.1% / 58.9% / 0.0%** | 0.64 → 42.26 | 1.05 → 1.24 |
+| Large fidget (15-19 deg) before the rep | 100.0% / 0.0% / 0.0% | **66.5% / 33.5% / 0.0%** | 0.64 → 0.49 | 1.05 → 1.24 |
 
 Capture delay = median seconds from the moment the patient starts coming back down to the capture firing (correct captures only).
 
@@ -42,13 +42,13 @@ Capture delay = median seconds from the moment the patient starts coming back do
 
 | Window (s) | Wrong numbers, rough tracking | Wrong numbers, worst decile | Quick unheld rep: worst underestimate (deg) | Quick unheld rep: correct | Capture delay (s) |
 | --- | --- | --- | --- | --- | --- |
-| 0.15 | 5.7% | 28.3% | -1.15 | 100.0% | 1.1 |
-| 0.25 | 3.7% | 18.2% | -2.08 | 100.0% | 1.16 |
-| 0.33 | 2.4% | 15.8% | -3.45 | 100.0% | 1.2 |
-| 0.4 | 1.4% | 12.5% | -4.53 | 100.0% | 1.24 |
-| 0.5 | 0.7% | 7.8% | -8.27 | 95.0% | 1.28 |
-| 0.6 | 0.4% | 6.5% | -11.68 | 70.2% | 1.34 |
-| 0.8 | 0.2% | 3.0% | -23.12 | 22.2% | 1.44 |
+| 0.15 | 5.4% | 28.3% | -1.15 | 100.0% | 1.1 |
+| 0.25 | 3.4% | 18.2% | -2.08 | 100.0% | 1.16 |
+| 0.33 | 2.2% | 15.6% | -3.45 | 100.0% | 1.2 |
+| 0.4 | 1.2% | 12.5% | -4.53 | 100.0% | 1.24 |
+| 0.5 | 0.5% | 7.8% | -8.27 | 95.0% | 1.28 |
+| 0.6 | 0.2% | 6.5% | -11.68 | 70.2% | 1.34 |
+| 0.8 | 0.0% | 3.0% | -23.12 | 22.2% | 1.44 |
 
 ### Sensitivity floor (`min_excursion_deg`): the dial
 
@@ -59,7 +59,10 @@ Lower hears stiffer joints but is fooled by bigger fidgets. No setting wins ever
 | 8.0 | 100.0% | 37.2% | 0.0% |
 | 10.0 | 100.0% | 59.0% | 0.0% |
 | 12.0 | 100.0% | 89.8% | 0.0% |
+| 14.0 | 100.0% | 99.8% | 15.0% |
 | 15.0 | 100.0% | 100.0% | 42.5% |
+| 16.0 | 100.0% | 100.0% | 69.8% |
+| 17.0 | 97.0% | 100.0% | 89.8% |
 | 18.0 | 85.0% | 100.0% | 99.2% |
 | 20.0 | 60.8% | 100.0% | 100.0% |
 

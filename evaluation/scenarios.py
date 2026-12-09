@@ -74,7 +74,7 @@ SCENARIOS: List[Scenario] = [
     ),
     Scenario(
         "large_fidget", "Large fidget (15-19 deg) before the rep",
-        "Above the new 15 deg sensitivity floor but below the old 20: the trade-off made visible.",
+        "Too small for the original's 20 deg rule to notice, big enough to pass for a stiff patient's rep: the trade-off made visible.",
         fidget=(15.0, 19.0),
     ),
 ]

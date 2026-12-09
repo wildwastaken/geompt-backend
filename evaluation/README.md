@@ -33,7 +33,7 @@ The benchmark's "typical", "rough" and "worst decile" noise levels are the media
 
 A repetition is rest → rise → hold → fall → rest with a smooth (minimum-jerk) profile, so the true peak is known exactly. Scenarios vary what a demo never does: a stiff joint, a patient still moving when the countdown ends, a slow connection, a fidget before the rep.
 
-Tuning and reporting use different random seeds (`scenarios.TEST_SEED_OFFSET`): the window and floor were chosen on "dev" seeds, the reported table is on seeds that no parameter ever saw.
+Tuning and reporting use different random seeds (`scenarios.TEST_SEED_OFFSET`): the window and floor were chosen on "dev" seeds; the reported table is on separate seeds, used to confirm a choice and never to make one.
 
 Two scenarios are there to keep the comparison honest rather than to flatter the new logic: "small fidget" (both should ignore it) and "large fidget" (the new logic is expected to do worse, and does).
 

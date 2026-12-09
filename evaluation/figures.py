@@ -165,7 +165,7 @@ def dial(result: Dict, path: str, scale: float) -> None:
         ("large_fidget", "Large fidget (15-19°) ignored", AQUA),
     ]
     fig, ax = plt.subplots(figsize=(9.2, 4.6))
-    for chosen, label in ((15.0, "chosen: 15°"), (20.0, "≈ hackathon: 20°")):
+    for chosen, label in ((16.0, "chosen: 16°"), (20.0, "≈ hackathon: 20°")):
         ax.plot([chosen, chosen], [-4, 110], color=AXIS, linewidth=1.0, zorder=1)
         ax.text(chosen, 112, label, ha="center", va="bottom", color=INK_2, fontsize=9 * scale)
     label_y = {}

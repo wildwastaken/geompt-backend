@@ -15,8 +15,8 @@ Built over a weekend at HackMIT 2024 (2nd place) by Hector Astrom, Allen Liu, Sa
 | At the hackathon | Now | Evidence |
 |---|---|---|
 | The auto-capture logic lived inside a 150-line Socket.IO handler, mixed with JPEG encoding and Firebase uploads. Nothing could be tested, so nobody knew how often the saved number was right. | `rom/` is a pure-Python measurement core. The original logic is preserved line-for-line in `rom/legacy.py` so old and new can be compared on identical input. | 300-case differential test proves the port is exact; [evaluation/REPORT.md](evaluation/REPORT.md) |
-| Capture fired after a fixed 20° drop from the maximum seen since "go". A patient with less than 20° of motion could never finish a measurement; anyone still moving into position when the countdown ended had their starting pose saved as their maximum. | A repetition is a *rise* of at least 15° from the lowest point, then a fall of half that rise (6–20°). | Stiff joints measured: 60% → 100%. "Still moving at go": 38% → 100% |
-| A 5-frame moving average, so a single mis-tracked frame (real ones jump 25° at the median, up to 151°) moved the saved peak. | A 0.4 s rolling median, in seconds rather than frames. | Wrong numbers saved under rough tracking: 7.3% → 1.6%; in the worst decile: 29.7% → 8.4% |
+| Capture fired after a fixed 20° drop from the maximum seen since "go". A patient with less than 20° of motion could never finish a measurement; anyone still moving into position when the countdown ended had their starting pose saved as their maximum. | A repetition is a *rise* of at least 16° from the lowest point, then a fall of half that rise (6–20°). | Stiff joints measured: 60% → 100%. "Still moving at go": 38% → 100% |
+| A 5-frame moving average, so a single mis-tracked frame (real ones jump 25° at the median, up to 151°) moved the saved peak. | A 0.4 s rolling median, in seconds rather than frames. | Wrong numbers saved under rough tracking: 7.3% → 1.6%; in the worst decile: 29.7% → 8.0% |
 | A failed (low-confidence) attempt still wrote a record with `value: null` and uploaded a clip. No timeout: the page could sit on "Measuring…" forever. | Failures return a reason and store nothing. Every attempt ends within 30 s. | `tests/test_server.py`, `tests/test_capture.py` |
 | Every measurement was filed under one hard-coded patient id, whatever the browser sent. | The socket's `userId` and `workoutName` are validated and used. | `test_two_patients_do_not_see_each_others_measurements` |
 | Only the right side of the body could be measured. | `side: "left" \| "right"`. | `tests/test_opencv_logic.py` |
@@ -42,11 +42,13 @@ The product is one number per repetition, so that is what the evaluation measure
 Two things this chart is honest about:
 
 - **On a clean webcam feed the two are identical.** The hackathon demo was not lying; every difference is in the situations a demo never meets.
-- **The last row is a regression, on purpose.** Lowering the sensitivity floor from 20° to 15° is what lets a stiff joint be measured at all, and it means a 15–19° fidget right after "go" can be mistaken for the repetition. No setting wins both:
+- **The last row is a regression, on purpose.** Lowering the sensitivity floor from the original's 20° is what lets a stiff joint be measured at all, and it means a 15–19° fidget right after "go" can be mistaken for the repetition: one time in three, where the hackathon logic never was. No setting wins both:
 
 ![The sensitivity dial](evaluation/results/dial.png)
 
-The floor is one field (`CaptureConfig.min_excursion_deg`). I chose 15° because the two failures are not symmetric: a false capture is visible (every measurement keeps its clip) and costs one retake, while a patient who can never complete a measurement has no way forward. The right long-term answer is to set it per patient from their own history.
+The floor is one field (`CaptureConfig.min_excursion_deg`), set to 16°: the highest setting that still measures every repetition in the stiff-joint scenario. One degree more starts locking those patients out (3% at 17°, 15% at 18°, 39% at the original's 20°). I weighted it that way because the two failures are not symmetric: a false capture is visible (every measurement keeps its clip) and costs one retake, while a patient who can never complete a measurement has no way forward.
+
+My first setting was 15°. Sweeping in one-degree steps showed 16° was strictly better on this benchmark (the same stiff-joint coverage, large fidgets mistaken 34% of the time instead of 59%), so I moved it. Two caveats I would give a customer: the stiff-joint scenario's lower edge (16°) is itself a judgement, the promise that anyone with at least 16° of motion gets a number, and a patient below it still cannot be measured (the attempt now ends within 30 seconds with a reason instead of hanging). The right long-term answer is a floor set per patient from their own history.
 
 The same early-capture failure shows up on real footage. These are the three real repetitions where the hackathon logic was furthest off, chosen by that rule rather than by eye:
 

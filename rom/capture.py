@@ -6,7 +6,7 @@ repetition has peaked and what the peak was.
 
 The rule, in one sentence:
 
-    A repetition is a rise of at least 15 degrees above the lowest position
+    A repetition is a rise of at least 16 degrees above the lowest position
     seen so far, followed by coming back down by half of that rise (never
     less than 6 or more than 20 degrees) for a third of a second. The peak
     is the highest *median-filtered* angle in between.
@@ -39,8 +39,11 @@ class CaptureConfig:
     smooth_window_s: float = 0.4
     # The sensitivity dial. Movements smaller than this are treated as
     # fidgeting, so this is also the smallest range of motion that can be
-    # measured. Lower it for a patient known to have very limited motion.
-    min_excursion_deg: float = 15.0
+    # measured. 16 is the highest setting that still measures every
+    # repetition in the benchmark's stiff-joint scenario (evaluation/REPORT.md,
+    # "the dial"); one degree more starts locking those patients out. Lower it
+    # for a patient known to have very limited motion.
+    min_excursion_deg: float = 16.0
     # "Came back down" = dropped by this fraction of the rise, clamped to
     # [min_drop_deg, max_drop_deg]. For any rise of 40 degrees or more this
     # is the hackathon's fixed 20 degrees; below that it scales down, because

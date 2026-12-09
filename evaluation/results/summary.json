@@ -543,17 +543,17 @@
    },
    "hardened": {
     "n": 1000,
-    "correct_pct": 75.8,
-    "too_low_pct": 2.4,
+    "correct_pct": 76.1,
+    "too_low_pct": 2.0,
     "too_high_pct": 6.0,
-    "no_result_pct": 15.8,
+    "no_result_pct": 15.9,
     "median_abs_error_deg": 1.69,
-    "p95_abs_error_deg": 26.62,
-    "mean_signed_error_deg": 1.23,
-    "worst_underestimate_deg": -136.49,
+    "p95_abs_error_deg": 23.27,
+    "mean_signed_error_deg": 1.8,
+    "worst_underestimate_deg": -124.31,
     "median_capture_delay_s": 1.2,
     "no_result_reasons": {
-     "landmarks_lost": 158
+     "landmarks_lost": 159
     }
    }
   },
@@ -681,7 +681,7 @@
   },
   "large_fidget": {
    "title": "Large fidget (15-19 deg) before the rep",
-   "why": "Above the new 15 deg sensitivity floor but below the old 20: the trade-off made visible.",
+   "why": "Too small for the original's 20 deg rule to notice, big enough to pass for a stiff patient's rep: the trade-off made visible.",
    "hackathon": {
     "n": 1000,
     "correct_pct": 100.0,
@@ -697,14 +697,14 @@
    },
    "hardened": {
     "n": 1000,
-    "correct_pct": 41.1,
-    "too_low_pct": 58.9,
+    "correct_pct": 66.5,
+    "too_low_pct": 33.5,
     "too_high_pct": 0.0,
     "no_result_pct": 0.0,
-    "median_abs_error_deg": 42.26,
-    "p95_abs_error_deg": 125.01,
-    "mean_signed_error_deg": -46.91,
-    "worst_underestimate_deg": -134.68,
+    "median_abs_error_deg": 0.49,
+    "p95_abs_error_deg": 116.51,
+    "mean_signed_error_deg": -26.65,
+    "worst_underestimate_deg": -133.43,
     "median_capture_delay_s": 1.24,
     "no_result_reasons": {}
    }
@@ -712,49 +712,49 @@
  },
  "window_sweep": {
   "0.15": {
-   "rough_wrong_pct": 5.7,
+   "rough_wrong_pct": 5.4,
    "worst_decile_wrong_pct": 28.3,
    "quick_rep_worst_underestimate_deg": -1.15,
    "quick_rep_correct_pct": 100.0,
    "median_capture_delay_s": 1.1
   },
   "0.25": {
-   "rough_wrong_pct": 3.7,
+   "rough_wrong_pct": 3.4,
    "worst_decile_wrong_pct": 18.2,
    "quick_rep_worst_underestimate_deg": -2.08,
    "quick_rep_correct_pct": 100.0,
    "median_capture_delay_s": 1.16
   },
   "0.33": {
-   "rough_wrong_pct": 2.4,
-   "worst_decile_wrong_pct": 15.8,
+   "rough_wrong_pct": 2.2,
+   "worst_decile_wrong_pct": 15.6,
    "quick_rep_worst_underestimate_deg": -3.45,
    "quick_rep_correct_pct": 100.0,
    "median_capture_delay_s": 1.2
   },
   "0.4": {
-   "rough_wrong_pct": 1.4,
+   "rough_wrong_pct": 1.2,
    "worst_decile_wrong_pct": 12.5,
    "quick_rep_worst_underestimate_deg": -4.53,
    "quick_rep_correct_pct": 100.0,
    "median_capture_delay_s": 1.24
   },
   "0.5": {
-   "rough_wrong_pct": 0.7,
+   "rough_wrong_pct": 0.5,
    "worst_decile_wrong_pct": 7.8,
    "quick_rep_worst_underestimate_deg": -8.27,
    "quick_rep_correct_pct": 95.0,
    "median_capture_delay_s": 1.28
   },
   "0.6": {
-   "rough_wrong_pct": 0.4,
+   "rough_wrong_pct": 0.2,
    "worst_decile_wrong_pct": 6.5,
    "quick_rep_worst_underestimate_deg": -11.68,
    "quick_rep_correct_pct": 70.2,
    "median_capture_delay_s": 1.34
   },
   "0.8": {
-   "rough_wrong_pct": 0.2,
+   "rough_wrong_pct": 0.0,
    "worst_decile_wrong_pct": 3.0,
    "quick_rep_worst_underestimate_deg": -23.12,
    "quick_rep_correct_pct": 22.2,
@@ -777,10 +777,25 @@
    "small_fidget": 89.8,
    "large_fidget": 0.0
   },
+  "14.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 99.8,
+   "large_fidget": 15.0
+  },
   "15.0": {
    "limited_rom": 100.0,
    "small_fidget": 100.0,
    "large_fidget": 42.5
+  },
+  "16.0": {
+   "limited_rom": 100.0,
+   "small_fidget": 100.0,
+   "large_fidget": 69.8
+  },
+  "17.0": {
+   "limited_rom": 97.0,
+   "small_fidget": 100.0,
+   "large_fidget": 89.8
   },
   "18.0": {
    "limited_rom": 85.0,

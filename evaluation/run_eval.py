@@ -33,7 +33,7 @@ ALGORITHMS: Dict[str, Callable[[], object]] = {
     "hardened": RomCapture,
 }
 WINDOWS_S = [0.15, 0.25, 0.33, 0.4, 0.5, 0.6, 0.8]
-FLOORS_DEG = [8.0, 10.0, 12.0, 15.0, 18.0, 20.0]
+FLOORS_DEG = [8.0, 10.0, 12.0, 14.0, 15.0, 16.0, 17.0, 18.0, 20.0]
 BY_KEY = {s.key: s for s in scenarios.SCENARIOS}
 
 

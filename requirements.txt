@@ -1,78 +1,17 @@
-absl-py==2.1.0
-attrs==24.2.0
-bidict==0.23.1
-blinker==1.8.2
-CacheControl==0.14.0
-cachetools==5.5.0
-certifi==2024.8.30
-cffi==1.17.1
-charset-normalizer==3.3.2
-click==8.1.7
-contourpy==1.3.0
-cryptography==43.0.1
-cycler==0.12.1
-dnspython==2.6.1
-firebase==4.0.1
-firebase-admin==6.5.0
+# Runtime dependencies (top level only; pip resolves the rest).
+# The hackathon file was a 77-line `pip freeze` that pinned three conflicting
+# OpenCV builds, listed `dotenv` instead of `python-dotenv`, and pulled in
+# eventlet, which silently switched the server to a single-threaded event loop.
 Flask==3.0.3
 Flask-Cors==5.0.0
 Flask-SocketIO==5.3.7
-flatbuffers==24.3.25
-fonttools==4.53.1
-google-api-core==2.19.2
-google-api-python-client==2.145.0
-google-auth==2.34.0
-google-auth-httplib2==0.2.0
-google-cloud-core==2.4.1
-google-cloud-firestore==2.18.0
-google-cloud-storage==2.18.2
-google-crc32c==1.6.0
-google-resumable-media==2.7.2
-googleapis-common-protos==1.65.0
-greenlet==3.1.0
-grpcio==1.66.1
-grpcio-status==1.62.3
-h11==0.14.0
-httplib2==0.22.0
-idna==3.9
-imageio==2.35.1
-itsdangerous==2.2.0
-jax==0.4.31
-jaxlib==0.4.31
-Jinja2==3.1.4
-kiwisolver==1.4.7
-MarkupSafe==2.1.5
-matplotlib==3.9.2
-mediapipe==0.10.15
-ml_dtypes==0.5.0
-msgpack==1.1.0
-numpy==1.26.4
-opencv-contrib-python==4.10.0.84
-opencv-python==4.10.0.84
-opencv-python-headless==4.10.0.84
-opt-einsum==3.3.0
-packaging==24.1
-pillow==10.4.0
-proto-plus==1.24.0
-protobuf==4.25.4
-pyasn1==0.6.1
-pyasn1_modules==0.4.1
-pycparser==2.22
-PyJWT==2.9.0
-pyparsing==3.1.4
-python-dateutil==2.9.0.post0
-python-engineio==4.9.1
-python-socketio==5.11.4
-requests==2.32.3
-rsa==4.9
-scipy==1.14.1
 simple-websocket==1.0.0
-six==1.16.0
-sounddevice==0.5.0
-uritemplate==4.1.1
-urllib3==2.2.3
-Werkzeug==3.0.4
-wsproto==1.2.0
-google-genai
-dotenv==0.9.9
-eventlet==0.39.1
+python-socketio==5.11.4
+python-engineio==4.9.1
+numpy==1.26.4
+mediapipe==0.10.15           # brings its own OpenCV (opencv-contrib-python)
+python-dotenv==1.2.4
+
+# Optional: only needed for the feature named.
+firebase-admin==6.5.0        # GEOMPT_STORAGE=firebase
+google-genai==1.55.0         # POST /api/guidance (set GEMINI_API_KEY)

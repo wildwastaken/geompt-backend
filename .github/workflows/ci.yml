@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      # ffmpeg lets the clip tests exercise the H.264 path, not just the fallback.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pip install -r requirements-ci.txt
+      - name: Unit and end-to-end tests
+        run: python -m pytest -q
+      - name: Evaluation smoke run
+        run: python -m evaluation.run_eval --reps 100 --sweep-reps 50 --no-write

@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.2.0
+scipy==1.14.1                # evaluation/replay.py (peak finding)
+matplotlib==3.9.2            # evaluation/figures.py
+websocket-client==1.9.2      # tools/stream_video.py (Socket.IO client over WebSocket)
+requests==2.32.3

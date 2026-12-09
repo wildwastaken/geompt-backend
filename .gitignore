@@ -7,4 +7,6 @@ angleAPI/__pycache__/
 measurements/
 videos/
 .env
-.DS_Store
+data/
+.pytest_cache/
+*.pyc

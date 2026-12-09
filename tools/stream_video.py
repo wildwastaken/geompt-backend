@@ -53,7 +53,7 @@ class Browser:
         self.sent_at = deque()  # send times of frames still awaiting a reply
         self.latencies = []  # (seconds since start, round-trip seconds)
         self.events = []
-        self.sent, self.backlog_at_end = 0, 0
+        self.sent, self.backlog_at_end, self.error = 0, 0, None
         self.reply = threading.Event()
         # A browser tab on the frontend's origin; servers reject other origins.
         self.client = socketio.Client(websocket_extra_options={"origin": args.origin})
@@ -67,9 +67,20 @@ class Browser:
         self.reply.set()
 
     def run(self):
+        try:
+            self._run()
+        except Exception as error:  # report it in the summary instead of dying silently
+            self.error = repr(error)
+
+    def _run(self):
         args = self.args
+        # The first connection after a server start loads the pose model, which
+        # can take longer than python-socketio's default one-second wait.
         self.client.connect(
-            args.url, auth={"userId": args.user, "workoutName": args.workout}, transports=["websocket"]
+            args.url,
+            auth={"userId": args.user, "workoutName": args.workout},
+            transports=["websocket"],
+            wait_timeout=20,
         )
         self.client.emit("start_processing", {"processingType": args.joint, "side": args.side})
         self.start = time.perf_counter()
@@ -96,6 +107,7 @@ class Browser:
         ms = lambda xs, q: round(1000 * statistics.quantiles(xs, n=100)[q - 1], 1) if len(xs) >= 2 else None
         return dict(
             client=self.name,
+            error=self.error,
             frames_sent=self.sent,
             frames_answered=len(seconds),
             unanswered_when_sending_stopped=self.backlog_at_end,

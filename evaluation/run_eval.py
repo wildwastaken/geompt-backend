@@ -12,16 +12,22 @@ Three parts, in increasing order of realism and decreasing order of rigour:
 3. Replay of every repetition found in the real fixtures - no ground truth,
    only a hindsight reference; a sanity check that the synthetic story holds
    on real pose noise.
+4. Sensitivity - how much two published numbers depend on choices made in
+   the simulator rather than measured (the fidget's duration, the stiff-joint
+   band's lower edge).
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
+import random
 from typing import Callable, Dict
 
 from evaluation import noise_profile, replay, scenarios
+from evaluation.synth import make_trace
 from evaluation.scoring import TOLERANCE_DEG, compare, run, score, summarise
 from rom import CaptureConfig, LegacyCapture, RomCapture
 
@@ -34,6 +40,9 @@ ALGORITHMS: Dict[str, Callable[[], object]] = {
 }
 WINDOWS_S = [0.15, 0.25, 0.33, 0.4, 0.5, 0.6, 0.8]
 FLOORS_DEG = [8.0, 10.0, 12.0, 14.0, 15.0, 16.0, 17.0, 18.0, 20.0]
+FIDGET_DURATIONS_S = [0.8, 1.2, 1.6]  # the scenario's own fidget lasts 0.8 s
+SENSITIVITY_FLOORS_DEG = [15.0, 16.0, 18.0]
+STIFF_BANDS_DEG = [(16.0, 24.0), (12.0, 24.0), (12.0, 16.0)]  # the scenario's own band is 16-24
 BY_KEY = {s.key: s for s in scenarios.SCENARIOS}
 
 
@@ -83,6 +92,38 @@ def floor_sweep(levels, reps: int) -> Dict:
             for key in ("limited_rom", "small_fidget", "large_fidget")
         }
     return out
+
+
+def _variant_traces(scenario, levels, reps: int, seed_offset: int, **rep_overrides):
+    """Like scenarios.traces(), with fields of every drawn RepSpec overridden."""
+    for i in range(reps):
+        seed = seed_offset + i
+        spec, fps = scenarios.draw_rep(scenario, random.Random(f"{scenario.key}-{seed}"))
+        spec = dataclasses.replace(spec, **rep_overrides) if rep_overrides else spec
+        samples = make_trace(spec, levels[scenario.noise], fps=fps, seed=seed)
+        yield scenarios.Trace(samples, spec.true_peak, spec.rise_start + spec.rise_s + spec.hold_s)
+
+
+def sensitivity(levels, reps: int) -> Dict:
+    """Held-out seeds: how two published numbers move with simulator choices.
+
+    Nothing here is tuned; it reports how much the large-fidget cost depends
+    on how quick the simulated fidget is, and what a patient whose range of
+    motion falls below the stiff-joint scenario's band would get.
+    """
+    floors: Dict[str, Callable[[], object]] = {"hackathon": LegacyCapture}
+    for floor in SENSITIVITY_FLOORS_DEG:
+        floors[f"{floor:g}"] = lambda f=floor: RomCapture(CaptureConfig(min_excursion_deg=f))
+    fidget = {}
+    for duration in FIDGET_DURATIONS_S:
+        traces = list(_variant_traces(BY_KEY["large_fidget"], levels, reps, scenarios.TEST_SEED_OFFSET, fidget_s=duration))
+        fidget[str(duration)] = {name: _wrong(_evaluate(factory, traces)) for name, factory in floors.items()}
+    bands = {}
+    for low, high in STIFF_BANDS_DEG:
+        scenario = dataclasses.replace(BY_KEY["limited_rom"], excursion=(low, high))
+        traces = list(scenarios.traces(scenario, levels, reps, scenarios.TEST_SEED_OFFSET))
+        bands[f"{low:g}-{high:g}"] = {name: _evaluate(factory, traces)["correct_pct"] for name, factory in ALGORITHMS.items()}
+    return dict(large_fidget_wrong_pct_by_duration=fidget, stiff_joint_correct_pct_by_band=bands)
 
 
 def real_replay() -> Dict:
@@ -183,11 +224,40 @@ def write_report(result: Dict, path: str) -> None:
     ]
     for floor, row in result["floor_sweep"].items():
         lines.append(_row([floor, f"{row['limited_rom']}%", f"{row['small_fidget']}%", f"{row['large_fidget']}%"]))
+    sens = result["sensitivity"]
+    names = list(next(iter(sens["large_fidget_wrong_pct_by_duration"].values())))
+    lines += [
+        "",
+        "## 4. How much two numbers depend on the simulator (held-out seeds)",
+        "",
+        "### The large-fidget cost depends on how quick the fidget is",
+        "",
+        "Share of large-fidget (15-19 deg) attempts where the fidget was saved as the repetition, by how long the "
+        "simulated fidget takes to go up and back down. The scenario above uses 0.8 s. The 0.4 s median flattens a "
+        "brief movement, so a quick fidget has to be bigger to count; a slow one is not flattened.",
+        "",
+        _row(["Fidget duration (s)"] + [n if n == "hackathon" else f"floor {n} deg" for n in names]),
+        _row(["---"] * (len(names) + 1)),
+    ]
+    for duration, row in sens["large_fidget_wrong_pct_by_duration"].items():
+        lines.append(_row([duration] + [f"{row[n]}%" for n in names]))
+    lines += [
+        "",
+        "### Patients below the stiff-joint band",
+        "",
+        "Share measured correctly when the stiff-joint scenario is drawn with a different range of motion. "
+        "The scenario above uses 16-24 deg, and its lower edge sits at the default floor.",
+        "",
+        _row(["Range of motion (deg)", "hackathon", "hardened"]),
+        _row(["---"] * 3),
+    ]
+    for band, row in sens["stiff_joint_correct_pct_by_band"].items():
+        lines.append(_row([band, f"{row['hackathon']}%", f"{row['hardened']}%"]))
     real = result["real_replay"]
     old, new = real["summary"]["hackathon"], real["summary"]["hardened"]
     lines += [
         "",
-        "## 4. Replay of real repetitions",
+        "## 5. Replay of real repetitions",
         "",
         f"{real['reps']} repetition-like movements found mechanically in the fixtures ({real['streams']} streams). "
         "The reference is a 0.7 s hindsight median, not ground truth, and it is biased towards any median-based "
@@ -219,6 +289,7 @@ def main() -> None:
         synthetic=synthetic_benchmark(levels, args.reps),
         window_sweep=window_sweep(levels, args.sweep_reps),
         floor_sweep=floor_sweep(levels, args.sweep_reps),
+        sensitivity=sensitivity(levels, args.reps),
         real_replay=real_replay(),
     )
     if not args.no_write:

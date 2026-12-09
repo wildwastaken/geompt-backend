@@ -15,7 +15,7 @@ Built over a weekend at HackMIT 2024 (2nd place) by Hector Astrom, Allen Liu, Sa
 | At the hackathon | Now | Evidence |
 |---|---|---|
 | The auto-capture logic lived inside a 150-line Socket.IO handler, mixed with JPEG encoding and Firebase uploads. Nothing could be tested, so nobody knew how often the saved number was right. | `rom/` is a pure-Python measurement core. The original logic is preserved line-for-line in `rom/legacy.py` so old and new can be compared on identical input. | 300-case differential test proves the port is exact; [evaluation/REPORT.md](evaluation/REPORT.md) |
-| Capture fired after a fixed 20° drop from the maximum seen since "go". A patient with less than 20° of motion could never finish a measurement; anyone still moving into position when the countdown ended had their starting pose saved as their maximum. | A repetition is a *rise* of at least 16° from the lowest point, then a fall of half that rise (6–20°). | Stiff joints measured: 60% → 100%. "Still moving at go": 38% → 100% |
+| Capture fired after a fixed 20° drop from the maximum seen since "go". A patient with less than 20° of motion could never finish a measurement; anyone still moving into position when the countdown ended had their starting pose saved as their maximum. | A repetition is a *rise* of at least 16° from the lowest point, then a fall of half that rise (6–20°). | Stiff joints (16–24° of motion) measured: 60% → 100%. "Still moving at go": 38% → 100% (simulated) |
 | A 5-frame moving average, so a single mis-tracked frame (real ones jump 25° at the median, up to 151°) moved the saved peak. | A 0.4 s rolling median, in seconds rather than frames. | Wrong numbers saved under rough tracking: 7.3% → 1.6%; in the worst decile: 29.7% → 8.0% |
 | A failed (low-confidence) attempt still wrote a record with `value: null` and uploaded a clip. No timeout: the page could sit on "Measuring…" forever. | Failures return a reason and store nothing. Every attempt ends within 30 s. | `tests/test_server.py`, `tests/test_capture.py` |
 | Every measurement was filed under one hard-coded patient id, whatever the browser sent. | The socket's `userId` and `workoutName` are validated and used. | `test_two_patients_do_not_see_each_others_measurements` |
@@ -42,13 +42,19 @@ The product is one number per repetition, so that is what the evaluation measure
 Two things this chart is honest about:
 
 - **On a clean webcam feed the two are identical.** The hackathon demo was not lying; every difference is in the situations a demo never meets.
-- **The last row is a regression, on purpose.** Lowering the sensitivity floor from the original's 20° is what lets a stiff joint be measured at all, and it means a 15–19° fidget right after "go" can be mistaken for the repetition: one time in three, where the hackathon logic never was. No setting wins both:
+- **The last row is a regression, on purpose.** Lowering the sensitivity floor from the original's 20° is what lets a stiff joint be measured at all, and it means a 15–19° fidget right after "go" can be mistaken for the repetition: one time in three with the simulator's quick 0.8 s fidget, more often with slower ones, where the hackathon logic never was. No setting wins both:
 
 ![The sensitivity dial](evaluation/results/dial.png)
 
-The floor is one field (`CaptureConfig.min_excursion_deg`), set to 16°: the highest setting that still measures every repetition in the stiff-joint scenario. One degree more starts locking those patients out (3% at 17°, 15% at 18°, 39% at the original's 20°). I weighted it that way because the two failures are not symmetric: a false capture is visible (every measurement keeps its clip) and costs one retake, while a patient who can never complete a measurement has no way forward.
+The floor is one field (`CaptureConfig.min_excursion_deg`), set to 16°: the highest setting that still measures every repetition in the stiff-joint scenario. One degree more starts locking those patients out (3% at 17°, 15% at 18°, 39% at the original's 20°). Lockouts are weighted as the worse failure because the two are not symmetric: a false capture can be checked, since every measurement keeps its clip, and costs one retake; a patient below the floor gets no number however often they retry.
 
-My first setting was 15°. Sweeping in one-degree steps showed 16° was strictly better on this benchmark (the same stiff-joint coverage, large fidgets mistaken 34% of the time instead of 59%), so I moved it. Two caveats I would give a customer: the stiff-joint scenario's lower edge (16°) is itself a judgement, the promise that anyone with at least 16° of motion gets a number, and a patient below it still cannot be measured (the attempt now ends within 30 seconds with a reason instead of hanging). The right long-term answer is a floor set per patient from their own history.
+The first setting was 15°. Filling in the sweep at one-degree steps showed 16° was at least as good on every column (the same stiff-joint coverage; large fidgets mistaken 34% of the time instead of 59%), so the default moved.
+
+What this rests on ([REPORT.md](evaluation/REPORT.md), section 4):
+
+- **Where the stiff-joint band starts.** Its lower edge, 16°, is a judgement: the promise is that anyone with at least about 16° of motion gets a number, where it used to take about 20°. Drawn at 12–24° the hardened logic measures 75% (the original 40%), and a patient with 12–16° of motion mostly gets no number; the attempt does end within 30 s with a reason.
+- **How quick the fidget is.** The simulated fidget goes up and down in 0.8 s, and the 0.4 s median flattens it. A 1.2 s fidget is mistaken for the repetition 61% of the time at 16°, a 1.6 s one 70%; even 18° is fooled 12–20% of the time by those.
+- **How real patients move.** Nobody has measured how often patients fidget, how slowly, or how little they can move. The benchmark shows the shape of the trade-off, not its price for a clinic. The right long-term answer is a floor set per patient, with their therapist, from the patient's own history.
 
 The same early-capture failure shows up on real footage. These are the three real repetitions where the hackathon logic was furthest off, chosen by that rule rather than by eye:
 
@@ -136,14 +142,15 @@ Socket.IO events (the browser connects with `auth: {userId, workoutName}`):
 
 - **No clinical validation.** Accuracy here means "captures the peak of the angle MediaPipe reports", not "agrees with a goniometer". Published comparisons put single-camera MediaPipe at roughly 7-11° from motion capture for in-plane movements and 14-45° for rotations and off-axis views ([Lafayette et al. 2022](https://doi.org/10.3390/s23010003), [Wade et al. 2022](https://doi.org/10.7717/peerj.12995)), so in a real deployment the pose model and the camera placement, not the capture logic, dominate the error. Validating against a clinician's goniometer is the first thing a pilot needs.
 - **The view guard only catches the gross case.** A limb 30° out of plane still passes and still reads a few degrees wrong. The real fix is a required camera view per exercise. The "elbow-horizontal" mode measures against a fixed image direction and depends on which way the patient faces.
-- **The benchmark's ground truth is synthetic.** The real-footage replay has only a hindsight reference and uses edited instructional videos, not patient sessions.
+- **The benchmark's ground truth is synthetic.** The real-footage replay has only a hindsight reference (which favours a median-based rule), places "Begin" 3.5 s before each rise because nobody pressed it in those videos, and uses edited instructional videos, not patient sessions.
 - **Identity is asserted by the browser, not authenticated.** Any client can claim any `userId`. This needs real sign-in before it touches a patient.
 - **The Firebase backend was not exercised against a live project in this fork** (no credentials on the development machine). It is covered with a fake client.
 - **One process, Werkzeug's development server.** Fine for a pilot on one machine, not for production. Sending every frame to a server is itself a hackathon shortcut: MediaPipe runs in the browser, which would keep video on the patient's device and remove the round trip.
 - **Legacy MediaPipe API.** `mp.solutions` was removed from newer MediaPipe releases, so the version is pinned; the migration path is the Tasks API `PoseLandmarker`.
+- **The simulated noise is independent of pose.** Jitter is drawn afresh on every frame and glitches start at random. Real mis-tracks may cluster at particular poses, such as the top of an overhead raise where the arm crosses the head, which is exactly where the peak is read. A median removes independent noise best, so the simulated gains may be optimistic. Not measured.
 - **Under worst-decile tracking 8% of saved numbers are still wrong.** Long glitches (up to 0.47 s in the data) outlast any filter short enough to follow a real movement. That is why every measurement keeps its clip.
 
 ## Credit
 
 Original project (HackMIT 2024): Hector Astrom, Allen Liu, Sandro Gopal, Steven Zhang.
-Hardening pass in this fork: Allen Liu, pair-programming with Claude Code.
+Hardening pass in this fork (December 2026): Allen Liu, working with an AI coding agent (Claude Code), which wrote most of the code and ran the experiments; the commits carry its co-author trailer. The findings about the original code were cross-checked by a second set of AI agents asked to refute each one, not by people.

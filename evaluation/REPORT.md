@@ -66,7 +66,29 @@ Lower hears stiffer joints but is fooled by bigger fidgets. No setting wins ever
 | 18.0 | 85.0% | 100.0% | 99.2% |
 | 20.0 | 60.8% | 100.0% | 100.0% |
 
-## 4. Replay of real repetitions
+## 4. How much two numbers depend on the simulator (held-out seeds)
+
+### The large-fidget cost depends on how quick the fidget is
+
+Share of large-fidget (15-19 deg) attempts where the fidget was saved as the repetition, by how long the simulated fidget takes to go up and back down. The scenario above uses 0.8 s. The 0.4 s median flattens a brief movement, so a quick fidget has to be bigger to count; a slow one is not flattened.
+
+| Fidget duration (s) | hackathon | floor 15 deg | floor 16 deg | floor 18 deg |
+| --- | --- | --- | --- | --- |
+| 0.8 | 0.0% | 58.9% | 33.5% | 0.8% |
+| 1.2 | 0.0% | 87.1% | 61.4% | 12.4% |
+| 1.6 | 0.0% | 92.5% | 69.9% | 19.8% |
+
+### Patients below the stiff-joint band
+
+Share measured correctly when the stiff-joint scenario is drawn with a different range of motion. The scenario above uses 16-24 deg, and its lower edge sits at the default floor.
+
+| Range of motion (deg) | hackathon | hardened |
+| --- | --- | --- |
+| 16-24 | 60.4% | 100.0% |
+| 12-24 | 40.2% | 74.9% |
+| 12-16 | 0.0% | 22.2% |
+
+## 5. Replay of real repetitions
 
 92 repetition-like movements found mechanically in the fixtures (20 streams). The reference is a 0.7 s hindsight median, not ground truth, and it is biased towards any median-based method; the footage is edited instructional video, not patient sessions. Treat as a sanity check.
 

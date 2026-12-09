@@ -17,6 +17,7 @@ Both consume the same thing: a stream of `(time, angle, confidence)` samples.
 |---|---|---|---|
 | Synthetic benchmark (`synth.py`, `scenarios.py`) | exact | noise measured from real pose output; motion shape assumed | the headline numbers |
 | Parameter sweeps (same generator, separate seeds) | exact | same | choosing the median window and the sensitivity floor |
+| Sensitivity checks (same generator, held-out seeds) | exact | same | showing how much two results depend on choices made in the simulator |
 | Real-footage replay (`replay.py`) | none, only a hindsight reference | real MediaPipe output | sanity check; finding failure modes |
 
 ### 1. Where the noise comes from
@@ -37,6 +38,8 @@ Tuning and reporting use different random seeds (`scenarios.TEST_SEED_OFFSET`): 
 
 Two scenarios are there to keep the comparison honest rather than to flatter the new logic: "small fidget" (both should ignore it) and "large fidget" (the new logic is expected to do worse, and does).
 
+Two numbers depend on choices made here rather than measured, so REPORT.md section 4 shows how they move: the large-fidget cost depends on how long the simulated fidget takes (0.8 s in the scenario), and the stiff-joint result depends on where that scenario's band starts (16°, the default floor).
+
 ### 3. Real-footage replay
 
 For every angle stream, a 0.7 s centred median stands in for "what a person would read off the plot", every peak of it with at least 20° of prominence counts as a repetition, and each algorithm is started 3.5 s before the rise as if the patient had pressed Begin. 92 repetitions come out of this mechanically; none were removed by hand.
@@ -47,6 +50,7 @@ For every angle stream, a 0.7 s centred median stands in for "what a person woul
 - **Not patient data.** The footage is instructional video: edited, with cuts and on-screen text, and with therapists rather than patients. It is real pose-estimator output, which is what the noise profile needs, but it is not a webcam session.
 - **The replay reference is biased** towards any median-based method, because it is one. That is why it is a sanity check and not the headline.
 - **The motion model is an assumption.** Real patients hesitate, shake and compensate in ways a minimum-jerk curve does not.
+- **The noise model ignores pose.** Jitter is independent from frame to frame and glitches start at random; real mis-tracks may cluster at certain poses (for example the arm crossing the head at the top of an overhead raise), which is where the peak is read.
 
 ## Reproduce
 

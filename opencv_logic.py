@@ -1,14 +1,27 @@
 import cv2
 import numpy as np
-import mediapipe as mp
 import warnings
+
+from rom.geometry import joint_angle
 
 # ignore that specific protobuf warning
 warnings.filterwarnings(
     "ignore", category=UserWarning, module="google.protobuf.symbol_database"
 )
 
-mp_drawing = mp.solutions.drawing_utils
+# MediaPipe Pose landmark indices (mp.solutions.pose.PoseLandmark). Kept as a
+# table so this module, and its tests, do not need MediaPipe installed; only
+# the code that creates the Pose object does.
+LANDMARK_INDEX = {
+    "LEFT_SHOULDER": 11, "RIGHT_SHOULDER": 12,
+    "LEFT_ELBOW": 13, "RIGHT_ELBOW": 14,
+    "LEFT_WRIST": 15, "RIGHT_WRIST": 16,
+    "LEFT_HIP": 23, "RIGHT_HIP": 24,
+    "LEFT_KNEE": 25, "RIGHT_KNEE": 26,
+    "LEFT_ANKLE": 27, "RIGHT_ANKLE": 28,
+}  # fmt: skip
+
+SIDES = ("left", "right")
 
 # maps processing modes to the landmarks needed for angle calculation
 MODE_TO_LANDMARKS = {
@@ -23,28 +36,16 @@ USE_CONFIDENCE_THRESHOLD = True
 
 
 def calculateAngle(a, b, c):
-    """Calculate the angle between three points (a, b, c), where b is the vertex."""
-    a = np.array(a)
-    b = np.array(b)
-    c = np.array(c)
+    """Angle at vertex b in degrees, or None if the points do not define one.
 
-    ba = a - b
-    bc = c - b
-
-    # calculate cosine angle using dot product
-    # add epsilon to avoid division by zero
-    cosine_angle = np.dot(ba, bc) / (np.linalg.norm(ba) * np.linalg.norm(bc) + 1e-6)
-    # clip to [-1, 1] to handle potential float errors
-    cosine_angle = np.clip(cosine_angle, -1.0, 1.0)
-
-    # convert cosine to degrees
-    angle = np.degrees(np.arccos(cosine_angle))
-    return angle
+    The maths lives in rom.geometry so it can be unit-tested without OpenCV.
+    """
+    return joint_angle(a, b, c)
 
 
 def getLandmarkPosition(landmarks, landmarkName, frame):
     """Get pixel coordinates for a specific landmark."""
-    index = mp.solutions.pose.PoseLandmark[landmarkName].value
+    index = LANDMARK_INDEX[landmarkName]
     return [
         landmarks[index].x * frame.shape[1],  # scale x coordinate
         landmarks[index].y * frame.shape[0],  # scale y coordinate
@@ -158,7 +159,7 @@ def drawTextAtPoint(image, text, point):
     )
 
 
-def process_frame(frame, processing_type, pose_instance):
+def process_frame(frame, processing_type, pose_instance, side="right"):
     """
     Process one frame: detect pose, calculate angles based on type, draw visualizations.
 
@@ -166,6 +167,8 @@ def process_frame(frame, processing_type, pose_instance):
         frame: Input frame (BGR format).
         processing_type (str): Angle type ('knee', 'elbow', etc).
         pose_instance: Initialized MediaPipe Pose object.
+        side (str): 'left' or 'right' limb. The hackathon version could only
+            measure the right side of the body.
 
     Returns:
         tuple: (processed_image, angle, confidence)
@@ -206,8 +209,9 @@ def process_frame(frame, processing_type, pose_instance):
         if results.pose_landmarks:
             landmarks = results.pose_landmarks.landmark
             # get landmark names needed for this mode (e.g., RIGHT_HIP)
+            prefix = "LEFT" if side == "left" else "RIGHT"
             landmarkNames = [
-                f"RIGHT_{bodyPart}" for bodyPart in MODE_TO_LANDMARKS[processing_type]
+                f"{prefix}_{bodyPart}" for bodyPart in MODE_TO_LANDMARKS[processing_type]
             ]
 
             positions = []
@@ -218,7 +222,7 @@ def process_frame(frame, processing_type, pose_instance):
                 try:
                     position = getLandmarkPosition(landmarks, landmarkName, frame)
                     positions.append(position)
-                    index = mp.solutions.pose.PoseLandmark[landmarkName].value
+                    index = LANDMARK_INDEX[landmarkName]
                     visibility = landmarks[
                         index
                     ].visibility  # mediapipe calls confidence 'visibility'
@@ -248,7 +252,9 @@ def process_frame(frame, processing_type, pose_instance):
 
             # special case: 'elbow-horizontal', need a 3rd point offset horizontally
             if processing_type == "elbow-horizontal":
-                offset = -200  # horizontal offset in pixels
+                # horizontal offset in pixels; mirrored for the left arm so both
+                # arms are measured against the same anatomical direction
+                offset = 200 if side == "left" else -200
                 # point 3 is offset from point 2 (elbow)
                 # original logic: elbow_x - offset = elbow_x - (-200) = elbow_x + 200 (point to the RIGHT)
                 point_horizontal_offset = [
@@ -265,12 +271,13 @@ def process_frame(frame, processing_type, pose_instance):
                 if len(positions) == 3:
                     # calculate and visualize angle
                     angle = calculateAngle(*positions)
-                    drawJointVisualizations(image, *positions)  # pass all 3 points
-                    drawTextAtPoint(
-                        image,
-                        f"{processing_type.capitalize()} Angle: {int(angle)} deg",
-                        positions[1],  # display text near vertex
-                    )
+                    if angle is not None:  # None: two landmarks coincide
+                        drawJointVisualizations(image, *positions)  # pass all 3 points
+                        drawTextAtPoint(
+                            image,
+                            f"{processing_type.capitalize()} Angle: {int(angle)} deg",
+                            positions[1],  # display text near vertex
+                        )
                 else:
                     # safeguard - should not happen with current logic
                     cv2.putText(

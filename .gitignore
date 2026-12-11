@@ -10,3 +10,4 @@ videos/
 data/
 .pytest_cache/
 *.pyc
+.geompt-logs/

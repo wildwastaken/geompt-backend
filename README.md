@@ -62,7 +62,17 @@ The same early-capture failure shows up on real footage. The figure shows, among
 
 ## Run it
 
-No cloud account is needed. Use Python 3.12: the pinned MediaPipe has no wheels for newer interpreters (see Known limits).
+One command starts the whole app, backend and frontend:
+
+```bash
+git clone -b hardening-pass https://github.com/wildwastaken/geompt-backend.git && geompt-backend/start.sh
+```
+
+Already cloned? Run `./start.sh`. The first run creates a Python environment, installs both apps' dependencies, fetches the [frontend](https://github.com/wildwastaken/geompt-frontend) next to this folder if it isn't there yet, and builds it (a few minutes). Later runs start in a few seconds. It opens http://localhost:3000: click **Sign In**, type `demo`, then **Assess**. Ctrl-C stops both servers. It needs Python 3.10-3.12, Node.js 18+ and git, and no cloud account; logs are in `.geompt-logs/`.
+
+### Run the backend by hand
+
+Use Python 3.12: the pinned MediaPipe has no wheels for newer interpreters (see Known limits).
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
